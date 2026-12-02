@@ -1,9 +1,14 @@
 import { Cube, invertMoves } from './cube.js';
 import { faceletsToStickers } from './solver.js';
 import { runSolutionJob } from './solver-worker.js';
+import { t } from './i18n.js';
+import { localizeSolverError, localizeStage } from './solve-locales.js';
 
 const centerColors = { U: 'yellow', R: 'orange', F: 'green', D: 'white', L: 'red', B: 'blue' };
-const faceNames = { U: 'top', R: 'right', F: 'front', D: 'bottom', L: 'left', B: 'back' };
+const faceNames = {
+  U: ['top', '顶面', '上面'], R: ['right', '右面', '右面'], F: ['front', '正面', '正面'],
+  D: ['bottom', '底面', '底面'], L: ['left', '左面', '左面'], B: ['back', '背面', '背面'],
+};
 const byId = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
@@ -20,8 +25,11 @@ function makeWorker() {
 }
 
 function describeMove(move) {
-  const direction = move.endsWith('2') ? '180° in either direction' : move.endsWith("'") ? '90° counterclockwise' : '90° clockwise';
-  return `Turn the ${faceNames[move[0]]} face ${direction}.`;
+  const face = t(...faceNames[move[0]]);
+  const direction = move.endsWith('2') ? t('180° in either direction', '转动 180°（方向不限）', 'どちらかに180°')
+    : move.endsWith("'") ? t('90° counterclockwise', '逆时针转动 90°', '反時計回りに90°')
+      : t('90° clockwise', '顺时针转动 90°', '時計回りに90°');
+  return t(`Turn the ${face} face ${direction}.`, `将${face}${direction}。`, `${face}を${direction}回します。`);
 }
 
 export function mountSolution() {
@@ -82,13 +90,16 @@ export function mountSolution() {
     if (!plan) return;
     const finished = position === plan.moves.length;
     const stage = stages[activeStage];
-    byId('solution-stage-label').textContent = finished ? 'SOLVED' : position === 0 ? 'STARTING STATE' : `AFTER MOVE ${position}`;
-    byId('solution-move-count').textContent = `${position} / ${plan.moves.length} moves`;
+    byId('solution-stage-label').textContent = finished ? t('SOLVED', '已复原', '完成')
+      : position === 0 ? t('STARTING STATE', '初始局面', '開始時の状態')
+        : t(`AFTER MOVE ${position}`, `第 ${position} 步后`, `${position}手目の後`);
+    const progress = `${position} / ${plan.moves.length}`;
+    byId('solution-move-count').textContent = t(`${progress} moves`, `${progress} 步`, `${progress} 手`);
     byId('solution-playback').hidden = plan.moves.length === 0;
     next.disabled = finished || moving || playing;
     previous.disabled = position === 0 || moving || playing;
     play.disabled = !playing && (moving || finished || !stage || position >= stage.end);
-    play.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${playing ? 'Pause' : 'Play this stage'}</span>`;
+    play.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${playing ? t('Pause', '暂停', '一時停止') : t('Play this stage', '播放本阶段', 'この段階を再生')}</span>`;
     for (const [index, view] of stepElements.entries()) {
       const active = index === activeStage;
       const { start, end } = stages[index];
@@ -104,9 +115,9 @@ export function mountSolution() {
         else chip.removeAttribute('aria-current');
       }
       const instruction = plan.moves[position];
-      view.instruction.textContent = start === end ? 'This checkpoint is already met.'
-        : finished ? 'All six faces are solved.'
-        : position < end && position >= start ? describeMove(instruction) : 'Stage complete.';
+      view.instruction.textContent = start === end ? t('This checkpoint is already met.', '已达到本阶段目标。', 'この段階の目標は達成済みです。')
+        : finished ? t('All six faces are solved.', '六个面都已复原。', '6面すべてがそろいました。')
+        : position < end && position >= start ? describeMove(instruction) : t('Stage complete.', '本阶段完成。', 'この段階が完了しました。');
     }
   }
 
@@ -114,7 +125,8 @@ export function mountSolution() {
     plan = result;
     position = 0;
     let end = 0;
-    stages = plan.stages.map((stage) => {
+    stages = plan.stages.map((sourceStage) => {
+      const stage = localizeStage(sourceStage, result.optimal);
       const start = end;
       end += stage.moves.length;
       return { ...stage, start, end };
@@ -122,14 +134,20 @@ export function mountSolution() {
     activeStage = stepForMove(0);
     stopPlayback();
     total.hidden = false;
-    total.textContent = `${plan.moves.length} ${plan.moves.length === 1 ? 'TURN' : 'TURNS'}`;
+    const moveTotal = plan.moves.length;
+    total.textContent = t(`${moveTotal} ${moveTotal === 1 ? 'TURN' : 'TURNS'}`, `${moveTotal} 步`, `${moveTotal} 手`);
     retry.hidden = method !== 'optimal' || result.optimal || pending?.longer;
-    if (!plan.moves.length) showStatus('This cube is already solved.', 'success');
-    else if (method === 'optimal' && result.optimal) showStatus('Shortest solution verified.', 'success');
+    if (!plan.moves.length) showStatus(t('This cube is already solved.', '这个魔方已经复原。', 'このキューブはすでにそろっています。'), 'success');
+    else if (method === 'optimal' && result.optimal) showStatus(t('Shortest solution verified.', '已证实为最短解。', '最短解と確認できました。'), 'success');
     else if (method === 'optimal') {
-      const lower = Number.isInteger(result.lowerBound) ? ` At least ${result.lowerBound} turns are needed.` : '';
-      showStatus(`Found a ${plan.moves.length}-turn solution. The search budget ended before it could prove a shortest solution.${lower}`, 'warning');
-    } else showStatus('Follow each stage in order on your physical cube. Select a stage to jump there in the 3D preview.');
+      const bound = result.lowerBound;
+      const lower = Number.isInteger(bound) ? t(` At least ${bound} turns are needed.`, `至少需要 ${bound} 步。`, `少なくとも${bound}手が必要です。`) : '';
+      showStatus(t(
+        `Found a ${moveTotal}-turn solution. The search budget ended before it could prove a shortest solution.`,
+        `找到一个 ${moveTotal} 步的解法。搜索达到上限，尚未证明它是最短解。`,
+        `${moveTotal}手の解法が見つかりました。探索が上限に達したため、最短性は未確認です。`,
+      ) + lower, 'warning');
+    } else showStatus(t('Follow each stage in order on your physical cube. Select a stage to jump there in the 3D preview.', '按阶段顺序在手中的魔方上操作。点击某一阶段，可以让 3D 预览跳到那里。', '手元のキューブで各段階を順番に進めてください。段階を選ぶと3Dプレビューがその位置に移動します。'));
 
     stepElements = stages.map(({ title, description, check, moves, start }, index) => {
       const row = document.createElement('li');
@@ -146,7 +164,9 @@ export function mountSolution() {
       name.textContent = title;
       const length = document.createElement('span');
       length.className = 'solution-step-length';
-      length.textContent = moves.length ? `${moves.length} ${moves.length === 1 ? 'turn' : 'turns'}` : 'Already met';
+      length.textContent = moves.length
+        ? t(`${moves.length} ${moves.length === 1 ? 'turn' : 'turns'}`, `${moves.length} 步`, `${moves.length} 手`)
+        : t('Already met', '已达到', '達成済み');
       toggle.append(number, name, length);
       const detail = document.createElement('div');
       detail.id = `solution-stage-detail-${index}`;
@@ -156,7 +176,7 @@ export function mountSolution() {
       detail.append(summary);
       const strip = document.createElement('div');
       strip.className = 'move-strip';
-      strip.setAttribute('aria-label', 'Stage move sequence');
+      strip.setAttribute('aria-label', t('Stage move sequence', '本阶段动作序列', 'この段階の手順'));
       const chips = moves.map((move) => {
         const chip = document.createElement('kbd');
         chip.textContent = move.replace("'", '′');
@@ -194,7 +214,7 @@ export function mountSolution() {
     if (error) {
       pending = undefined;
       cancel.hidden = true;
-      showStatus(error, 'warning');
+      showStatus(localizeSolverError(error), 'warning');
       return;
     }
     if (result) {
@@ -205,7 +225,8 @@ export function mountSolution() {
       return;
     }
     if (Number.isInteger(progress?.lowerBound) && progress.lowerBound > 0) {
-      showStatus(`Checking shortest solutions. Ruled out sequences under ${progress.lowerBound} turns.`);
+      const bound = progress.lowerBound;
+      showStatus(t(`Checking shortest solutions. Ruled out sequences under ${bound} turns.`, `正在验证最短解。已排除少于 ${bound} 步的序列。`, `最短解を確認中です。${bound}手未満の手順は除外できました。`));
     }
   }
 
@@ -230,7 +251,7 @@ export function mountSolution() {
     stopPlayback();
     methods.forEach((button) => button.setAttribute('aria-pressed', button.dataset.method === method));
     stepList.replaceChildren();
-    byId('solution-stage-label').textContent = 'STARTING STATE';
+    byId('solution-stage-label').textContent = t('STARTING STATE', '初始局面', '開始時の状態');
     byId('solution-playback').hidden = true;
     total.hidden = true;
     retry.hidden = true;
@@ -241,8 +262,8 @@ export function mountSolution() {
       if (cached.longer) retry.hidden = true;
       return;
     }
-    showStatus(longer ? 'Checking for a proof. This can take a while for a deeply scrambled cube.'
-      : method === 'optimal' ? 'Searching for a short sequence and checking whether it is the shortest…' : 'Building your move guide…');
+    showStatus(longer ? t('Checking for a proof. This can take a while for a deeply scrambled cube.', '正在验证最短性。深度打乱的局面可能需要较长时间。', '最短性を確認しています。大きく崩れたキューブでは時間がかかることがあります。')
+      : method === 'optimal' ? t('Searching for a short sequence and checking whether it is the shortest…', '正在搜索步数较少的解法，并验证它是否最短…', '手数の少ない解法を探し、最短かどうかを確認しています…') : t('Building your move guide…', '正在生成操作导引…', '手順ガイドを作成中…'));
     const job = { id: ++jobId, facelets, method, longer };
     pending = job;
     try {
@@ -317,13 +338,14 @@ export function mountSolution() {
   cancel.addEventListener('click', () => selectMethod('optimal'));
 
   return {
+    getMethod: () => method,
     open(state, options = {}) {
       if (facelets !== state) cache.clear();
       facelets = state;
       startStickers = faceletsToStickers(facelets, centerColors);
       const back = byId('solution-return');
       back.href = options.returnUrl || '#scan';
-      back.innerHTML = `${icon(options.returnUrl ? 'book' : 'scan')}${options.returnUrl ? 'Back to lesson' : 'Review stickers'}`;
+      back.innerHTML = `${icon(options.returnUrl ? 'book' : 'scan')}${options.returnUrl ? t('Back to lesson', '返回课程', 'レッスンに戻る') : t('Review stickers', '检查贴纸', 'ステッカーを確認')}`;
       cube.loadStickers(startStickers, { orientation: 'yellowUp' });
       selectMethod(options.method || 'beginner');
     },

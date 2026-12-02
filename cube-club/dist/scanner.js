@@ -1,15 +1,30 @@
 import { applyMoves, formatFacelets, parseFacelets, SOLVED_FACELETS, validateFacelets } from './solver.js';
+import { t } from './i18n.js';
+import { localizeSolverError } from './solve-locales.js';
 
-const labels = {
-  U: ['Yellow', '#f6cb35', 'blue', 'green'],
-  R: ['Orange', '#f68a3d', 'yellow', 'green on the left'],
-  F: ['Green', '#19a877', 'yellow', 'orange on the right'],
-  D: ['White', '#f7f6ef', 'green', 'blue'],
-  L: ['Red', '#e96065', 'yellow', 'green on the right'],
-  B: ['Blue', '#4178d6', 'yellow', 'red on the right'],
+const colors = {
+  U: ['Yellow', '黄色', '黄色', '#f6cb35'],
+  R: ['Orange', '橙色', 'オレンジ', '#f68a3d'],
+  F: ['Green', '绿色', '緑', '#19a877'],
+  D: ['White', '白色', '白', '#f7f6ef'],
+  L: ['Red', '红色', '赤', '#e96065'],
+  B: ['Blue', '蓝色', '青', '#4178d6'],
 };
+const colorName = (face) => t(...colors[face].slice(0, 3));
+const lowerColor = (face) => colorName(face).toLowerCase();
+const faceName = (face) => t(`${colorName(face)} face`, `${colorName(face)}面`, `${colorName(face)}の面`);
+const completedCount = (count) => t(`${count} / 6 faces`, `${count} / 6 面`, `${count} / 6 面`);
+const colorList = (faces) => t(faces.map(lowerColor).join(', '), faces.map(faceName).join('、'), faces.map(faceName).join('、'));
 const faceOrder = ['F', 'R', 'B', 'L', 'U', 'D'];
 const solverOrder = 'URFDLB';
+const orientations = {
+  F: ['U', 'R', 'right'],
+  R: ['U', 'F', 'left'],
+  B: ['U', 'L', 'right'],
+  L: ['U', 'F', 'right'],
+  U: ['B', 'F', 'below'],
+  D: ['F', 'B', 'below'],
+};
 const referenceColors = {
   U: [[255, 210, 15], [250, 220, 60]],
   R: [[255, 116, 20], [255, 150, 40]],
@@ -212,19 +227,19 @@ export function calibrateStickers(faces) {
   return closePairs;
 }
 
-const layout = `
+const layout = () => `
   <div class="scan-layout">
     <section class="scan-card scan-camera-card" aria-labelledby="camera-card-title">
       <header class="scan-card-header">
-        <h2 id="camera-card-title">${cameraIcon} Camera scan</h2>
-        <span class="scan-camera-state" id="scan-camera-state">Camera off</span>
+        <h2 id="camera-card-title">${cameraIcon} ${t('Camera scan', '摄像头扫描', 'カメラで読み取る')}</h2>
+        <span class="scan-camera-state" id="scan-camera-state">${t('Camera off', '摄像头已关闭', 'カメラ停止中')}</span>
       </header>
       <div class="scan-preview" id="scan-preview" data-active="false">
         <video id="scan-video" autoplay playsinline muted aria-hidden="true"></video>
         <div class="scan-placeholder" id="scan-placeholder">
           <span class="scan-camera-emblem">${cameraIcon}</span>
-          <strong>Scan all six faces</strong>
-          <span>Align one face at a time with the guide.</span>
+          <strong>${t('Scan all six faces', '扫描全部六个面', '6面すべてを読み取る')}</strong>
+          <span>${t('Align one face at a time with the guide.', '每次将一个面对准取景框。', 'ガイドに1面ずつ合わせてください。')}</span>
         </div>
         <span class="scan-frame-state" id="scan-frame-state" hidden></span>
         <div class="scan-frame" id="scan-frame" hidden aria-hidden="true">
@@ -233,34 +248,34 @@ const layout = `
       </div>
       <div class="scan-camera-controls">
         <div class="scan-camera-actions">
-          <button class="button button-primary" type="button" id="scan-camera-toggle">${cameraIcon}<span>Start camera</span></button>
-          <button class="button button-secondary" type="button" id="scan-capture" disabled>${icon('grid')} Capture face</button>
-          <label class="scan-auto"><input id="scan-auto" type="checkbox" checked> Auto capture</label>
+          <button class="button button-primary" type="button" id="scan-camera-toggle">${cameraIcon}<span>${t('Start camera', '启动摄像头', 'カメラを起動')}</span></button>
+          <button class="button button-secondary" type="button" id="scan-capture" disabled>${icon('grid')} ${t('Capture face', '拍摄此面', 'この面を撮影')}</button>
+          <label class="scan-auto"><input id="scan-auto" type="checkbox" checked> ${t('Auto capture', '自动拍摄', '自動撮影')}</label>
         </div>
         <p class="scan-orient" id="scan-orient"></p>
         <p class="scan-camera-message" id="scan-camera-message" role="status"></p>
-        <p class="scan-privacy">Camera processing stays on this device.</p>
+        <p class="scan-privacy">${t('Camera processing stays on this device.', '摄像头画面仅在本机处理。', 'カメラの映像はこの端末内で処理されます。')}</p>
       </div>
     </section>
     <section class="scan-card scan-review-card" aria-labelledby="scan-review-title">
       <header class="scan-card-header">
-        <h2 id="scan-review-title">${icon('grid')} Review stickers</h2>
-        <span class="scan-count" id="scan-count">0 / 6 faces</span>
+        <h2 id="scan-review-title">${icon('grid')} ${t('Review stickers', '检查贴纸', 'ステッカーを確認')}</h2>
+        <span class="scan-count" id="scan-count">${t('0 / 6 faces', '0 / 6 面', '0 / 6 面')}</span>
       </header>
       <div class="scan-review-body">
-        <div class="scan-faces" id="scan-faces" role="group" aria-label="Cube face"></div>
-        <div class="scan-edit-heading"><h3 id="scan-grid-heading">Green face</h3><button class="icon-button" id="scan-rotate" type="button" title="Rotate stickers 90 degrees clockwise" aria-label="Rotate stickers 90 degrees clockwise">${icon('reset')}</button></div>
+        <div class="scan-faces" id="scan-faces" role="group" aria-label="${t('Cube face', '魔方面', 'キューブの面')}"></div>
+        <div class="scan-edit-heading"><h3 id="scan-grid-heading">${t('Green face', '绿色面', '緑の面')}</h3><button class="icon-button" id="scan-rotate" type="button" title="${t('Rotate stickers 90 degrees clockwise', '将贴纸顺时针旋转 90°', 'ステッカーを時計回りに90°回す')}" aria-label="${t('Rotate stickers 90 degrees clockwise', '将贴纸顺时针旋转 90°', 'ステッカーを時計回りに90°回す')}">${icon('reset')}</button></div>
         <div class="scan-grid" id="scan-grid" role="group" aria-labelledby="scan-grid-heading"></div>
-        <p class="scan-edit-help">Pick a color, then select a sticker.</p>
-        <div class="scan-palette" id="scan-palette" role="group" aria-label="Sticker color"></div>
+        <p class="scan-edit-help">${t('Pick a color, then select a sticker.', '先选颜色，再点选贴纸。', '色を選んで、変更するステッカーを選択してください。')}</p>
+        <div class="scan-palette" id="scan-palette" role="group" aria-label="${t('Sticker color', '贴纸颜色', 'ステッカーの色')}"></div>
         <p class="scan-validation" id="scan-validation" role="status"></p>
         <div class="scan-review-actions">
-          <button class="button button-secondary" type="button" id="scan-next">Next face</button>
-          <button class="button button-primary" type="button" id="scan-solve" disabled>${icon('check')} Use this cube</button>
+          <button class="button button-secondary" type="button" id="scan-next">${t('Next face', '下一面', '次の面')}</button>
+          <button class="button button-primary" type="button" id="scan-solve" disabled>${icon('check')} ${t('Use this cube', '用此局面求解', 'この状態で解く')}</button>
         </div>
         <div class="scan-utilities">
-          <button class="text-button" type="button" id="scan-example">Load example</button>
-          <button class="text-button" type="button" id="scan-clear">Clear stickers</button>
+          <button class="text-button" type="button" id="scan-example">${t('Load example', '载入示例', 'サンプルを読み込む')}</button>
+          <button class="text-button" type="button" id="scan-clear">${t('Clear stickers', '清空贴纸', 'ステッカーを消去')}</button>
         </div>
       </div>
     </section>
@@ -272,20 +287,29 @@ function newFaces() {
 }
 
 function getInstructions(face) {
-  const [name, , top, side] = labels[face];
-  const vertical = face === 'U' || face === 'D';
-  return `${name} center toward the camera. Keep the ${top} center above ${vertical ? `and ${side} center below` : `with ${side}`}.`;
+  const [top, side, direction] = orientations[face];
+  const name = colorName(face);
+  const topColor = lowerColor(top);
+  const sideColor = lowerColor(side);
+  const enDirection = direction === 'below' ? `and ${sideColor} center below` : `with ${sideColor} on the ${direction}`;
+  const zhDirection = { below: '下方', right: '右侧', left: '左侧' }[direction];
+  const jaDirection = { below: '下', right: '右', left: '左' }[direction];
+  return t(
+    `${name} center toward the camera. Keep the ${topColor} center above ${enDirection}.`,
+    `将${name}中心块朝向摄像头。${topColor}中心块朝上，${sideColor}中心块在${zhDirection}。`,
+    `${name}のセンターをカメラに向け、${topColor}のセンターを上に、${sideColor}のセンターを${jaDirection}にしてください。`,
+  );
 }
 
 function cameraError(error) {
-  if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') return 'Camera access was blocked. Allow it in your browser or enter the colors by hand.';
-  if (error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError') return 'No camera was found. You can still enter the colors by hand.';
-  if (error?.name === 'NotReadableError') return 'The camera is busy. Close other apps using it or enter the colors by hand.';
-  return 'The camera could not start. You can still enter the colors by hand.';
+  if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') return t('Camera access was blocked. Allow it in your browser or enter the colors by hand.', '浏览器禁止了摄像头访问。请授权，或手动输入颜色。', 'カメラへのアクセスが拒否されました。ブラウザーで許可するか、色を手入力してください。');
+  if (error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError') return t('No camera was found. You can still enter the colors by hand.', '未找到摄像头。仍可手动输入颜色。', 'カメラが見つかりません。色は手入力できます。');
+  if (error?.name === 'NotReadableError') return t('The camera is busy. Close other apps using it or enter the colors by hand.', '摄像头正忙。请关闭正在使用它的应用，或手动输入颜色。', 'カメラは使用中です。カメラを使っているアプリを閉じるか、色を手入力してください。');
+  return t('The camera could not start. You can still enter the colors by hand.', '无法启动摄像头。仍可手动输入颜色。', 'カメラを起動できませんでした。色は手入力できます。');
 }
 
 export function mountScanner(container, { onSolve = () => {}, onStatus = () => {} } = {}) {
-  container.innerHTML = layout;
+  container.innerHTML = layout();
   const find = (name) => container.querySelector(`#scan-${name}`);
   const video = find('video');
   const frame = find('frame');
@@ -308,7 +332,8 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
   let armAt = 0;
 
   for (const letter of faceOrder) {
-    const [name, color] = labels[letter];
+    const name = colorName(letter);
+    const color = colors[letter][3];
     const button = container.ownerDocument.createElement('button');
     button.type = 'button';
     button.className = 'scan-face';
@@ -332,7 +357,8 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
     find('grid').append(button);
   }
   for (const letter of faceOrder) {
-    const [name, color] = labels[letter];
+    const name = colorName(letter);
+    const color = colors[letter][3];
     const button = container.ownerDocument.createElement('button');
     button.type = 'button';
     button.className = 'scan-color';
@@ -369,21 +395,25 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
     for (const [letter, button] of facesUi) {
       button.dataset.complete = isComplete(letter);
       button.setAttribute('aria-pressed', String(letter === face));
-      button.setAttribute('aria-label', `${labels[letter][0]} face${isComplete(letter) ? ', filled' : ''}`);
+      button.setAttribute('aria-label', faceName(letter) + (isComplete(letter) ? t(', filled', '，已填满', '、入力済み') : ''));
     }
-    find('grid-heading').textContent = `${labels[face][0]} face`;
+    find('grid-heading').textContent = faceName(face);
     find('orient').textContent = getInstructions(face);
-    find('count').textContent = `${complete} / 6 faces`;
+    find('count').textContent = completedCount(complete);
     find('next').disabled = complete === 6 && face === faceOrder.at(-1);
     find('rotate').disabled = faces[face].every(({ face }, index) => index === 4 || !face);
     for (const [index, button] of stickersUi.entries()) {
       const cell = faces[face][index];
-      const name = cell.face ? labels[cell.face][0] : 'Unfilled';
+      const name = cell.face ? colorName(cell.face) : t('Unfilled', '未填写', '未入力');
       button.dataset.filled = !!cell.face;
       button.dataset.uncertain = cell.uncertain;
-      button.style.setProperty('--sticker', cell.face ? labels[cell.face][1] : 'transparent');
+      button.style.setProperty('--sticker', cell.face ? colors[cell.face][3] : 'transparent');
       button.textContent = cell.face ? name[0] : '';
-      button.setAttribute('aria-label', `${name}, row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}${index === 4 ? ', fixed center' : ''}${cell.uncertain ? ', check color' : ''}`);
+      const row = Math.floor(index / 3) + 1;
+      const col = index % 3 + 1;
+      const fixed = index === 4 ? t(', fixed center', '，固定中心块', '、固定センター') : '';
+      const uncertain = cell.uncertain ? t(', check color', '，请确认颜色', '、色を確認') : '';
+      button.setAttribute('aria-label', t(`${name}, row ${row}, column ${col}`, `${name}，第 ${row} 行第 ${col} 列`, `${name}、${row}行${col}列`) + fixed + uncertain);
     }
     renderPalette();
     renderValidation(complete, closePairs);
@@ -393,7 +423,7 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
     const status = find('validation');
     const uncertain = faceOrder.filter((letter) => faces[letter].some((cell) => cell.uncertain));
     validFacelets = '';
-    let message = 'Scan the faces or fill all stickers by hand.';
+    let message = t('Scan the faces or fill all stickers by hand.', '扫描各面，或手动填入所有贴纸的颜色。', '各面を読み取るか、すべてのステッカーの色を手入力してください。');
     let type = 'neutral';
     if (complete === 6) {
       const value = [...solverOrder].flatMap((letter) => faces[letter].map((cell) => cell.face)).join('');
@@ -401,19 +431,23 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
         validateFacelets(value);
         validFacelets = value;
         type = uncertain.length ? 'warning' : 'success';
-        message = uncertain.length ? `Valid cube. Review outlined stickers on ${uncertain.map((letter) => labels[letter][0].toLowerCase()).join(', ')}.` : 'Valid cube. Ready to choose a tutorial.';
+        message = uncertain.length
+          ? t(`Valid cube. Review outlined stickers on ${colorList(uncertain)}.`, `局面有效。请检查${colorList(uncertain)}上带边框的贴纸。`, `解ける状態です。${colorList(uncertain)}で枠の付いたステッカーを確認してください。`)
+          : t('Valid cube. Ready to choose a tutorial.', '局面有效。可以选择求解教程。', '解ける状態です。解き方を選択できます。');
       } catch (error) {
         type = 'warning';
-        const check = uncertain.length ? ` Check the outlined stickers on ${uncertain.map((letter) => labels[letter][0].toLowerCase()).join(', ')}.` : ' Check the colors and face alignment.';
-        message = `${String(error.message).replace(/[.!?]+$/, '')}.${check}`;
+        const check = uncertain.length
+          ? t(` Check the outlined stickers on ${colorList(uncertain)}.`, `请检查${colorList(uncertain)}上带边框的贴纸。`, `${colorList(uncertain)}で枠の付いたステッカーを確認してください。`)
+          : t(' Check the colors and face alignment.', '请检查贴纸颜色和各面的方向。', '色と面の向きを確認してください。');
+        message = localizeSolverError(error.message) + check;
       }
     } else if (uncertain.length) {
       type = 'warning';
-      message = 'Review outlined stickers as other face centers are scanned.';
+      message = t('Review outlined stickers as other face centers are scanned.', '扫描其他面的中心块时，请检查已有边框的贴纸。', '残りの面を読み取りながら、枠の付いたステッカーを確認してください。');
     }
     if (closePairs.length) {
-      const [first, second] = closePairs[0].map((letter) => labels[letter][0].toLowerCase());
-      message += ` The ${first} and ${second} centers look similar. Try rescanning them in even light.`;
+      const [first, second] = closePairs[0].map(lowerColor);
+      message += t(` The ${first} and ${second} centers look similar. Try rescanning them in even light.`, `${first}和${second}中心块看起来相近。请在光照均匀处重新扫描。`, `${first}と${second}のセンターの色が似ています。光が均一に当たる場所で読み取り直してください。`);
       type = 'warning';
     }
     if (status.textContent !== message) status.textContent = message;
@@ -438,7 +472,7 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
   function setCameraUi(state) {
     find('camera-state').textContent = state;
     find('camera-state').dataset.live = Boolean(stream);
-    find('camera-toggle').querySelector('span').textContent = started || stream ? 'Stop camera' : 'Start camera';
+    find('camera-toggle').querySelector('span').textContent = started || stream ? t('Stop camera', '关闭摄像头', 'カメラを停止') : t('Start camera', '启动摄像头', 'カメラを起動');
     find('capture').disabled = !stream;
     find('placeholder').hidden = Boolean(stream);
     frame.hidden = !stream;
@@ -453,19 +487,19 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
     stream = null;
     video.srcObject = null;
     armScanner();
-    setCameraUi('Camera off');
+    setCameraUi(t('Camera off', '摄像头已关闭', 'カメラ停止中'));
     updateCameraMessage('');
   }
 
   async function startCamera() {
     if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      updateCameraMessage('Camera access needs a secure page such as this site on HTTPS or a localhost preview. Enter colors by hand here.', true);
+      updateCameraMessage(t('Camera access needs a secure page such as this site on HTTPS or a localhost preview. Enter colors by hand here.', '摄像头需要 HTTPS 页面或 localhost 预览等安全环境。当前可手动输入颜色。', 'カメラには HTTPS や localhost プレビューなどの安全なページが必要です。ここでは色を手入力してください。'), true);
       return;
     }
     const request = ++revision;
     started = true;
-    setCameraUi('Starting camera');
-    updateCameraMessage('Allow camera access when your browser asks.');
+    setCameraUi(t('Starting camera', '正在启动摄像头', 'カメラを起動中'));
+    updateCameraMessage(t('Allow camera access when your browser asks.', '浏览器提示时，请允许访问摄像头。', 'ブラウザーに求められたら、カメラへのアクセスを許可してください。'));
     try {
       const opened = await navigator.mediaDevices.getUserMedia({
         audio: false,
@@ -481,14 +515,14 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
         track.addEventListener('ended', () => {
           if (revision !== request) return;
           pause();
-          updateCameraMessage('Camera access ended. Restart the camera or continue manually.', true);
+          updateCameraMessage(t('Camera access ended. Restart the camera or continue manually.', '摄像头访问已结束。请重启摄像头或继续手动输入。', 'カメラへのアクセスが終了しました。再起動するか手入力を続けてください。'), true);
         });
       }
       await video.play();
       if (revision !== request) return;
       started = false;
-      setCameraUi('Camera live');
-      updateCameraMessage('Center the nine stickers in the frame.');
+      setCameraUi(t('Camera live', '摄像头运行中', 'カメラ動作中'));
+      updateCameraMessage(t('Center the nine stickers in the frame.', '将九张贴纸对准取景框。', '9枚のステッカーをガイドに合わせてください。'));
       armScanner();
       tick(request);
     } catch (error) {
@@ -514,15 +548,17 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
 
   function capture(samples, state = trackCameraFrame(samples, face, measuredCenters(faces), calibration)) {
     if (state.reason === 'align' || state.reason === 'dark') {
-      updateCameraMessage('The frame is too dark or still loading. Move into even light and try again.', true);
+      updateCameraMessage(t('The frame is too dark or still loading. Move into even light and try again.', '画面太暗或仍在加载。请移到光照均匀处重试。', '映像が暗いか、まだ準備中です。光が均一に当たる場所で再試行してください。'), true);
       return;
     }
     if (state.reason === 'glare') {
-      updateCameraMessage('The sticker areas have uneven light or cross the grid lines. Realign the cube and try again.', true);
+      updateCameraMessage(t('The sticker areas have uneven light or cross the grid lines. Realign the cube and try again.', '贴纸光照不均或没有对准网格。请重新对齐魔方后重试。', '光の当たり方にむらがあるか、ステッカーがガイドからずれています。合わせ直して再試行してください。'), true);
       return;
     }
     if (state.reason === 'wrong') {
-      updateCameraMessage(`Center looks ${labels[state.detected][0].toLowerCase()}. Show the ${labels[face][0].toLowerCase()} face and try again.`, true);
+      const seen = lowerColor(state.detected);
+      const expected = lowerColor(face);
+      updateCameraMessage(t(`Center looks ${seen}. Show the ${expected} face and try again.`, `检测到中心块像是${seen}。请对准${expected}面后重试。`, `${seen}のセンターに見えます。${expected}の面を向け直してください。`), true);
       return;
     }
     const current = face;
@@ -533,9 +569,9 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
     const next = nextUnfilled(current);
     if (next && !unverified) selectFace(next);
     else render();
-    const label = labels[current][0];
-    const message = unverified ? `${label} face captured manually. Check its center color before continuing.`
-      : next ? `${label} face captured.` : 'All six faces captured. Review the sticker colors.';
+    const label = colorName(current);
+    const message = unverified ? t(`${label} face captured manually. Check its center color before continuing.`, `已手动拍摄${label}面。继续前请确认中心块颜色。`, `${label}の面を手動で撮影しました。続ける前にセンターの色を確認してください。`)
+      : next ? t(`${label} face captured.`, `已拍摄${label}面。`, `${label}の面を撮影しました。`) : t('All six faces captured. Review the sticker colors.', '六个面都已拍摄。请检查贴纸颜色。', '6面すべてを撮影しました。ステッカーの色を確認してください。');
     if (!next) pause();
     updateCameraMessage(message, unverified);
     frameStatus('');
@@ -558,15 +594,15 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
       const state = trackCameraFrame(samples, face, measuredCenters(faces), calibration);
       calibration = state.reason ? undefined : state;
       const messages = {
-        align: 'Align the stickers',
-        dark: 'Move into better light',
-        glare: 'Realign the cube or reduce glare',
-        unclear: 'Center color unclear. Adjust the light.',
-        wrong: `Show the ${labels[face][0].toLowerCase()} face`,
+        align: t('Align the stickers', '对齐贴纸', 'ステッカーを合わせる'),
+        dark: t('Move into better light', '移到光线更好的地方', '明るい場所に移動'),
+        glare: t('Realign the cube or reduce glare', '重新对齐魔方或减少反光', 'キューブの位置や反射を調整'),
+        unclear: t('Center color unclear. Adjust the light.', '中心块颜色不清。请调整光照。', 'センターの色が不明です。照明を調整してください。'),
+        wrong: t(`Show the ${lowerColor(face)} face`, `对准${faceName(face)}`, `${faceName(face)}を向けてください`),
       };
       if (state.reason) frameStatus(messages[state.reason]);
       else if (state.ready) capture(samples, state);
-      else frameStatus(`Hold steady · ${state.count} / ${calibrationFrames}`, true);
+      else frameStatus(t(`Hold steady · ${state.count} / ${calibrationFrames}`, `保持稳定 · ${state.count} / ${calibrationFrames}`, `そのまま固定 · ${state.count} / ${calibrationFrames}`), true);
     }
     if (revision === request && stream) timer = setTimeout(() => tick(request), 125);
   }
@@ -585,6 +621,40 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
     pause();
     faces = newFaces();
     selectFace('F');
+  }
+
+  function snapshot() {
+    return { face, paint, faces: structuredClone(faces) };
+  }
+
+  function restore(saved) {
+    if (!faceOrder.includes(saved?.face) || !faceOrder.includes(saved.paint)) return false;
+    const restored = newFaces();
+    for (const letter of faceOrder) {
+      const entries = saved.faces?.[letter];
+      if (!Array.isArray(entries) || entries.length !== 9) return false;
+      for (const [index, cell] of entries.entries()) {
+        if (!cell || (cell.face !== null && !faceOrder.includes(cell.face))) return false;
+        if (index === 4 && (cell.fixed !== true || cell.face !== letter)) return false;
+        if (cell.fixed && cell.face === null) return false;
+        if (cell.rgb !== null && (!Array.isArray(cell.rgb) || cell.rgb.length !== 3 ||
+          !cell.rgb.every((channel) => Number.isFinite(channel) && channel >= 0 && channel <= 765))) return false;
+        restored[letter][index] = {
+          face: cell.face,
+          rgb: cell.rgb?.slice() || null,
+          fixed: cell.fixed === true,
+          uncertain: Boolean(cell.uncertain),
+          unverified: Boolean(cell.unverified),
+          spread: Number.isFinite(cell.spread) ? cell.spread : 0,
+        };
+      }
+    }
+    pause();
+    faces = restored;
+    face = saved.face;
+    paint = saved.paint;
+    render();
+    return true;
   }
 
   find('camera-toggle').addEventListener('click', () => started || stream ? pause() : startCamera());
@@ -606,5 +676,5 @@ export function mountScanner(container, { onSolve = () => {}, onStatus = () => {
   });
   globalThis.addEventListener?.('pagehide', pause);
   render();
-  return { pause, reset, setFacelets, destroy() { pause(); globalThis.removeEventListener?.('pagehide', pause); container.replaceChildren(); } };
+  return { pause, reset, setFacelets, snapshot, restore, destroy() { pause(); globalThis.removeEventListener?.('pagehide', pause); container.replaceChildren(); } };
 }

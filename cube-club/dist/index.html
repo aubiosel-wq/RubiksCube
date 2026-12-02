@@ -33,6 +33,7 @@
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M4 12h16"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".5"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Zm-8.5 8.5L12 17l8.5-4.5m-17 4L12 21l8.5-4.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.2 2.5 3.25 5.5 3.25 9s-1.05 6.5-3.25 9c-2.2-2.5-3.25-5.5-3.25-9S9.8 5.5 12 3Z"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -45,9 +46,12 @@
         <a id="nav-learn" class="nav-link is-active" href="#learn/white-cross" aria-current="page"><svg class="icon"><use href="#i-book"/></svg>Learn</a>
         <a id="nav-algorithms" class="nav-link" href="#algorithms/oll" aria-label="Algorithms"><svg class="icon"><use href="#i-grid"/></svg><span class="catalog-nav-label">Algorithms</span><span class="catalog-nav-short" aria-hidden="true">Cases</span></a>
         <a id="nav-practice" class="nav-link" href="#practice" aria-label="Practice"><svg class="icon"><use href="#i-cube"/></svg><span class="practice-nav-label">Practice</span></a>
-        <a id="nav-scan" class="nav-link" href="#scan"><svg class="icon"><use href="#i-scan"/></svg>Scan<span class="nav-extra"> &amp; solve</span></a>
+        <a id="nav-scan" class="nav-link" href="#scan" aria-label="Scan &amp; solve"><svg class="icon"><use href="#i-scan"/></svg><span class="scan-nav-label">Scan &amp; solve</span><span class="scan-nav-short" aria-hidden="true">Scan</span></a>
       </nav>
-      <button class="button reference-button" type="button" id="open-notation" aria-label="Move notation"><svg class="icon"><use href="#i-key"/></svg>Move notation</button>
+      <div class="header-tools">
+        <button class="button reference-button" type="button" id="open-notation" aria-label="Move notation"><svg class="icon"><use href="#i-key"/></svg>Move notation</button>
+        <label class="language-control"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span class="visually-hidden">Language</span><select id="language-select"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label>
+      </div>
     </div>
   </header>
 

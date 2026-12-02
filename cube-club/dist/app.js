@@ -9,7 +9,11 @@ import { mountCatalog } from './catalog.js';
 import { prepareCatalog } from './catalog-data.js';
 import { ollCatalog, ollSources } from './oll-catalog.js';
 import { pllCatalog, pllSources } from './pll-catalog.js';
+import { getLocale, switchLocale, t } from './i18n.js';
+import { localizePage, ui } from './page-locales.js';
+import { localizeLessons } from './lesson-locales.js';
 
+localizePage(document);
 const byId = (id) => document.getElementById(id);
 const svgIcon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const formatMove = (move) => move.replace("'", '′');
@@ -37,14 +41,31 @@ const shortestLesson = {
   setup: shortestSetup,
   moves: invertMoves(shortestSetup),
 };
-const courses = { beginner: beginnerLessons, advanced: [...advancedLessons, shortestLesson] };
+const locale = getLocale();
+const courses = {
+  beginner: localizeLessons(beginnerLessons, locale),
+  advanced: localizeLessons([...advancedLessons, shortestLesson], locale),
+};
+const languageStateKey = 'cube-club:language-switch';
+const restored = restoreLanguageState();
 let course = 'beginner';
 let lessons = courses[course];
-let solutionInput;
+let solutionInput = restored?.solutionInput;
+let restoredExample = restored?.example;
 let graphMounted = false;
 let catalog;
 const solution = mountSolution();
 const scanner = mountScanner(byId('scan-mount'), { onSolve: (facelets) => launchSolution(facelets) });
+if (restored?.scanner) scanner.restore?.(restored.scanner);
+
+function restoreLanguageState() {
+  try {
+    const record = JSON.parse(sessionStorage.getItem(languageStateKey) || 'null');
+    sessionStorage.removeItem(languageStateKey);
+    if (record?.locale === locale && record.path === window.location.pathname) return record;
+  } catch { /* The choice still works through the URL. */ }
+  return undefined;
+}
 
 function launchSolution(facelets, options = {}) {
   solutionInput = { facelets, options };
@@ -65,7 +86,7 @@ function crossHighlight(vertical) {
 }
 
 const storageKey = 'cube-club:lessons-completed';
-const faces = { U: 'Up', D: 'Down', L: 'Left', R: 'Right', F: 'Front', B: 'Back' };
+const faces = { U: ui('Up'), D: ui('Down'), L: ui('Left'), R: ui('Right'), F: ui('Front'), B: ui('Back') };
 const stickerPatterns = [
   ['blue', [1, 3, 4, 5, 7]], ['blue', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['green', [3, 4, 5, 6, 7, 8]],
   ['yellow', [1, 3, 4, 5, 7]], ['yellow', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['red', [0, 2, 6, 8]], ['green', [1, 3, 4, 5, 7]],
@@ -98,9 +119,43 @@ let moveIndex = 0;
 let playing = false;
 let turning = false;
 let viewingGoal = false;
-let practiceHistory = [];
+let practiceHistory = restored?.practice?.moves || [];
 let practiceRevision = 0;
-let practiceAnnouncement = '';
+let practiceAnnouncement = restored?.practice?.announcement || '';
+if (restored?.practice?.stickers) {
+  practiceCube.loadStickers(restored.practice.stickers, { orientation: 'whiteUp' });
+  byId('scramble-notation').textContent = restored.practice.scramble;
+  byId('scramble-output').hidden = !restored.practice.scramble;
+}
+
+const languageSelect = byId('language-select');
+languageSelect.value = locale;
+languageSelect.addEventListener('change', () => {
+  if (languageSelect.value === locale) return;
+  let hash = window.location.hash;
+  if (hash.startsWith('#algorithms')) {
+    const selected = catalog?.getSelection?.();
+    if (selected?.id) hash = `#algorithms/${selected.kind}/${selected.id}`;
+  }
+  const currentMethod = hash === '#solution' && solution.getMethod?.();
+  const savedSolution = solutionInput && (currentMethod ? {
+    ...solutionInput,
+    options: { ...solutionInput.options, method: currentMethod },
+  } : solutionInput);
+  const practice = hash === '#practice' ? {
+    stickers: practiceCube.getStickers(), moves: practiceHistory,
+    announcement: practiceAnnouncement,
+    scramble: byId('scramble-output').hidden ? '' : byId('scramble-notation').textContent,
+  } : undefined;
+  try {
+    sessionStorage.setItem(languageStateKey, JSON.stringify({
+      locale: languageSelect.value, path: window.location.pathname,
+      solutionInput: savedSolution, scanner: scanner.snapshot?.(), practice,
+      example: currentDemo && { hash, index: Number(byId('case-select').value), goal: viewingGoal },
+    }));
+  } catch { /* Routes and progress work without temporary data. */ }
+  switchLocale(languageSelect.value, hash);
+});
 
 function addTextWithMoves(element, text) {
   element.replaceChildren();
@@ -123,14 +178,15 @@ function renderProgress() {
   byId('progress-fill').style.width = `${count / lessons.length * 100}%`;
   byId('progress-fill').parentElement.setAttribute('aria-valuenow', count);
   byId('progress-fill').parentElement.setAttribute('aria-valuemax', lessons.length);
-  byId('mobile-lesson-label').textContent = `${course === 'advanced' ? 'Advanced' : 'Beginner'} · Lesson ${lessonIndex + 1} of ${lessons.length}`;
+  const level = ui(course === 'advanced' ? 'Advanced' : 'Beginner');
+  byId('mobile-lesson-label').textContent = `${level} · ${t(`Lesson ${lessonIndex + 1} of ${lessons.length}`, `第 ${lessonIndex + 1} 课，共 ${lessons.length} 课`, `レッスン ${lessonIndex + 1} / ${lessons.length}`)}`;
   for (const list of [byId('lesson-nav'), byId('mobile-lesson-nav')]) {
     for (const [index, link] of [...list.children].entries()) {
       const done = completed.has(lessons[index].id);
       link.lastElementChild.innerHTML = done ? svgIcon('check') : String(index + 1).padStart(2, '0');
       if (index === lessonIndex) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
-      link.setAttribute('aria-label', `${lessons[index].title}${done ? ', completed' : ''}`);
+      link.setAttribute('aria-label', `${lessons[index].title}${done ? t(', completed', '（已完成）', '（完了）') : ''}`);
     }
   }
 }
@@ -138,7 +194,7 @@ function renderProgress() {
 function setupNavigation() {
   byId('lesson-nav').replaceChildren();
   byId('mobile-lesson-nav').replaceChildren();
-  byId('course-heading').textContent = course === 'advanced' ? 'Advanced methods' : 'Beginner method';
+  byId('course-heading').textContent = ui(course === 'advanced' ? 'Advanced methods' : 'Beginner method');
   for (const link of document.querySelectorAll('[data-course]')) {
     if (link.dataset.course === course) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
@@ -161,11 +217,12 @@ function updatePlayback() {
   const moveCount = currentDemo.moves.length;
   const atEnd = moveIndex >= moveCount;
   const play = byId('demo-play');
-  play.innerHTML = `${svgIcon(playing ? 'pause' : atEnd ? 'reset' : 'play')}<span>${playing ? 'Pause' : atEnd ? 'Replay moves' : 'Play moves'}</span>`;
+  const playLabel = playing ? t('Pause', '暂停', '一時停止') : atEnd ? t('Replay moves', '重新播放', 'もう一度再生') : ui('Play moves');
+  play.innerHTML = `${svgIcon(playing ? 'pause' : atEnd ? 'reset' : 'play')}<span>${playLabel}</span>`;
   play.disabled = turning && !playing;
   byId('demo-next').disabled = playing || turning || atEnd;
   byId('demo-previous').disabled = playing || turning || moveIndex === 0;
-  byId('demo-move-count').textContent = `${moveIndex} / ${moveCount} ${moveCount === 1 ? 'move' : 'moves'}`;
+  byId('demo-move-count').textContent = `${moveIndex} / ${moveCount} ${t(moveCount === 1 ? 'move' : 'moves', '步', '手')}`;
   for (const [index, chip] of [...byId('demo-moves').children].entries()) {
     chip.classList.toggle('is-past', index < moveIndex);
     chip.classList.toggle('is-current', index === moveIndex);
@@ -207,7 +264,7 @@ function showGoal(show) {
   byId('demo-controls').hidden = show;
   byId('goal-controls').hidden = !show;
   const reset = byId('demo-reset');
-  const resetLabel = show ? 'Reset viewing angle' : 'Reset demonstration';
+  const resetLabel = ui(show ? 'Reset viewing angle' : 'Reset demonstration');
   reset.title = resetLabel;
   reset.setAttribute('aria-label', resetLabel);
   if (!show) {
@@ -218,7 +275,7 @@ function showGoal(show) {
   playing = false;
   updatePlayback();
   const lesson = lessons[lessonIndex];
-  byId('stage-label').textContent = 'LESSON GOAL';
+  byId('stage-label').textContent = t('LESSON GOAL', '课程目标', 'レッスンの完成形');
   byId('goal-caption').textContent = lesson.goalCaption || (course === 'beginner' ? goalCaptions[lessonIndex] : lesson.summary);
   const view = goalCube.defaultView;
   const inspectUnderneath = ['white-cross', 'white-corners', 'cfop-cross', 'cfop-f2l'].includes(lesson.id);
@@ -240,9 +297,9 @@ async function stepDemo(revision, direction) {
   if (turned) moveIndex += direction;
   if (moveIndex === currentDemo.moves.length) {
     playing = false;
-    byId('demo-status').textContent = 'Demonstration complete. Select Goal to inspect the checkpoint.';
+    byId('demo-status').textContent = t('Demonstration complete. Select Goal to inspect the checkpoint.', '演示完毕。选择「目标」查看完成状态。', 'デモが完了しました。「完成形」で確認しましょう。');
   } else if (turned && !playing) {
-    byId('demo-status').textContent = `After ${moveIndex} of ${currentDemo.moves.length} moves.`;
+    byId('demo-status').textContent = t(`After ${moveIndex} of ${currentDemo.moves.length} moves.`, `已完成 ${moveIndex} 步，共 ${currentDemo.moves.length} 步。`, `${currentDemo.moves.length} 手のうち ${moveIndex} 手が完了しました。`);
   }
   updatePlayback();
   return turned;
@@ -275,10 +332,10 @@ function renderLesson(index) {
   lessonIndex = index;
   const lesson = lessons[index];
   byId('nav-learn').href = lessonUrl(lesson);
-  byId('step-label').textContent = `STEP ${index + 1} OF ${lessons.length}`;
+  byId('step-label').textContent = t(`STEP ${index + 1} OF ${lessons.length}`, `第 ${index + 1} 步，共 ${lessons.length} 步`, `ステップ ${index + 1} / ${lessons.length}`);
   const period = document.createElement('span');
   period.className = 'title-period';
-  period.textContent = '.';
+  period.textContent = ui('.');
   byId('lesson-heading').replaceChildren(lesson.heading, period);
   byId('lesson-summary').textContent = lesson.summary;
   addTextWithMoves(byId('lesson-intro'), lesson.intro);
@@ -303,7 +360,8 @@ function renderLesson(index) {
   library.hidden = !lastLayerLibrary;
   if (lastLayerLibrary) {
     library.href = `#algorithms/${lastLayerLibrary}`;
-    library.querySelector('span').textContent = `Open the full ${lastLayerLibrary.toUpperCase()} library`;
+    const name = lastLayerLibrary.toUpperCase();
+    library.querySelector('span').textContent = t(`Open the full ${name} library`, `查看完整 ${name} 公式库`, `${name} 手順集を開く`);
   }
   const graph = byId('graph-lab');
   graph.hidden = !isShortest;
@@ -316,13 +374,17 @@ function renderLesson(index) {
   byId('advanced-resources').hidden = course !== 'advanced' || isShortest;
   byId('optimal-resources').hidden = !isShortest;
   byId('previous-lesson').hidden = index === 0;
-  byId('complete-lesson').querySelector('span').textContent = index === lessons.length - 1 ? 'Mark complete' : 'Mark complete & continue';
+  byId('complete-lesson').querySelector('span').textContent = ui(index === lessons.length - 1 ? 'Mark complete' : 'Mark complete & continue');
   byId('completion-status').hidden = true;
   byId('case-select-wrap').hidden = !lesson.cases?.length;
   const options = [lesson.demoTitle, ...(lesson.cases || []).map(({ title }) => title)];
   byId('case-select').replaceChildren(...options.map((title, i) => new Option(title, i)));
-  setDemoCase(0);
-  showGoal(false);
+  const example = restoredExample?.hash === window.location.hash ? restoredExample : undefined;
+  restoredExample = undefined;
+  const exampleIndex = Number.isInteger(example?.index) && example.index >= 0 && example.index < options.length ? example.index : 0;
+  byId('case-select').value = String(exampleIndex);
+  setDemoCase(exampleIndex);
+  showGoal(Boolean(example?.goal));
   renderProgress();
 }
 
@@ -337,24 +399,33 @@ byId('complete-lesson').addEventListener('click', () => {
   }
   const message = byId('completion-status');
   message.hidden = false;
-  message.textContent = lessons.every(({ id }) => completed.has(id)) ? 'All lessons in this track are complete.' : 'Final lesson marked complete.';
+  message.textContent = lessons.every(({ id }) => completed.has(id))
+    ? t('All lessons in this track are complete.', '此学习路线的课程已全部完成。', 'このコースの全レッスンが完了しました。')
+    : t('Final lesson marked complete.', '最后一课已标记为完成。', '最後のレッスンを完了にしました。');
 });
 
 function updatePractice() {
   const solved = practiceCube.isSolved();
-  byId('practice-status').textContent = solved ? 'SOLVED' : practiceAnnouncement || 'IN PROGRESS';
+  byId('practice-status').textContent = solved ? ui('SOLVED') : practiceAnnouncement === 'scrambled'
+    ? t('SCRAMBLED', '已打乱', 'スクランブル済み') : t('IN PROGRESS', '练习中', '練習中');
   byId('practice-undo').disabled = practiceHistory.length === 0;
 }
 
+const directions = [
+  ['', t('clockwise', '顺时针转动', '時計回りに回す')],
+  ["'", t('counterclockwise', '逆时针转动', '反時計回りに回す')],
+  ['2', t('180 degrees', '转动 180°', '180° 回す')],
+];
 for (const face of Object.keys(faces)) {
-  for (const [suffix, direction] of [['', 'clockwise'], ["'", 'counterclockwise'], ['2', '180 degrees']]) {
+  for (const [suffix, direction] of directions) {
     const move = face + suffix;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'button button-secondary';
     button.textContent = formatMove(move);
-    button.setAttribute('aria-label', `${move}, ${faces[face]} face ${direction}`);
-    button.title = `${faces[face]} face ${direction}`;
+    const instruction = t(`${faces[face]} face ${direction}`, `${faces[face]}面${direction}`, `${faces[face]}の面を${direction}`);
+    button.setAttribute('aria-label', `${formatMove(move)} · ${instruction}`);
+    button.title = instruction;
     button.addEventListener('click', async () => {
       const revision = practiceRevision;
       if (await practiceCube.turn(move) && revision === practiceRevision) {
@@ -370,7 +441,7 @@ byId('practice-scramble').addEventListener('click', () => {
   practiceRevision += 1;
   const scramble = practiceCube.scramble();
   practiceHistory = [];
-  practiceAnnouncement = 'SCRAMBLED';
+  practiceAnnouncement = 'scrambled';
   byId('scramble-notation').textContent = scramble.map(formatMove).join(' ');
   byId('scramble-output').hidden = false;
   updatePractice();
@@ -456,7 +527,7 @@ function navigate(focus = false) {
 
 for (const { label, href } of advancedResources) {
   const link = document.createElement('a');
-  link.textContent = label;
+  link.textContent = ui(label);
   link.href = href;
   link.target = '_blank';
   link.rel = 'noreferrer';

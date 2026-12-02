@@ -1,5 +1,6 @@
 import { Cube } from './cube.js';
 import { applyMoves, formatFacelets, parseFacelets, SOLVED_FACELETS } from './solver.js';
+import { t } from './i18n.js';
 
 const presets = {
   adjacent: ['R2', 'U2'],
@@ -10,7 +11,7 @@ const presets = {
 // state graph is an undirected cycle and fits on a single screen.
 export function buildCubeGraph(preset = 'adjacent') {
   const generators = presets[preset];
-  if (!generators) throw new RangeError('Choose adjacent or opposite half-turns.');
+  if (!generators) throw new RangeError(t('Choose adjacent or opposite half-turns.', '请选择相邻面或相对面的半圈转动。', '隣り合う面か向かい合う面の180度回転を選んでください。'));
   const nodes = [{ facelets: SOLVED_FACELETS, parent: null, move: null, depth: 0 }];
   const index = new Map([[SOLVED_FACELETS, 0]]);
   const edges = [];
@@ -79,35 +80,35 @@ export function mountGraph(container, { onSolve } = {}) {
   container.innerHTML = `
     <div class="graph-layout">
       <section class="demo-card graph-card" aria-labelledby="graph-map-heading">
-        <div class="demo-header"><h2 id="graph-map-heading">State graph</h2>
-          <label class="graph-moves-label">Allowed moves
+        <div class="demo-header"><h2 id="graph-map-heading">${t('State graph', '状态图', '状態グラフ')}</h2>
+          <label class="graph-moves-label">${t('Allowed moves', '允许的转动', '使用する回転')}
             <select id="graph-generators">
-              <option value="adjacent">R2 and U2</option>
-              <option value="opposite">R2 and L2</option>
+              <option value="adjacent">${t('R2 and U2', 'R2 与 U2', 'R2 と U2')}</option>
+              <option value="opposite">${t('R2 and L2', 'R2 与 L2', 'R2 と L2')}</option>
             </select>
           </label>
         </div>
         <div class="graph-stage">
           <div class="graph-map" id="graph-map">
             <svg class="graph-edges" viewBox="0 0 100 100" aria-hidden="true"></svg>
-            <div class="graph-nodes" role="group" aria-label="Choose a target state"></div>
+            <div class="graph-nodes" role="group" aria-label="${t('Choose a target state', '选择目标状态', '目標の状態を選択')}"></div>
           </div>
         </div>
-        <p class="graph-caption"><span class="graph-legend"><i aria-hidden="true"></i> Shortest route</span><span>S = solved</span><span id="graph-stats"></span></p>
+        <p class="graph-caption"><span class="graph-legend"><i aria-hidden="true"></i> ${t('Shortest route', '最短路径', '最短経路')}</span><span>${t('S = solved', 'S = 复原状态', 'S = 完成状態')}</span><span id="graph-stats"></span></p>
       </section>
       <section class="demo-card graph-card" aria-labelledby="graph-result-heading">
-        <div class="demo-header"><h2 id="graph-result-heading">Target state</h2><span id="graph-distance" class="graph-distance" role="status"></span></div>
+        <div class="demo-header"><h2 id="graph-result-heading">${t('Target state', '目标状态', '目標の状態')}</h2><span id="graph-distance" class="graph-distance" role="status"></span></div>
         <div class="cube-stage graph-cube-stage">
-          <canvas role="img" aria-label="3D cube of the selected graph state" id="graph-cube"></canvas>
+          <canvas role="img" aria-label="${t('3D cube of the selected graph state', '所选状态的 3D 魔方', '選択した状態の3Dキューブ')}" id="graph-cube"></canvas>
         </div>
         <div class="graph-details">
-          <p class="graph-move-title">Start solved and follow this route</p>
-          <div class="move-strip" id="graph-moves" aria-label="Shortest route from solved"></div>
-          <p class="graph-note">Each point is a distinct cube state and each line is one allowed turn. Breadth-first search checks states in order of distance, so the first route to each point is a shortest one for these two moves.</p>
-          <p class="graph-note">The full solver can use all six faces, so it may find a shorter route.</p>
+          <p class="graph-move-title">${t('Start solved and follow this route', '从复原状态按此路径转动', '完成状態からこの経路をたどる')}</p>
+          <div class="move-strip" id="graph-moves" aria-label="${t('Shortest route from solved', '从复原状态出发的最短路径', '完成状態からの最短経路')}"></div>
+          <p class="graph-note">${t('Each point is a distinct cube state and each line is one allowed turn. Breadth-first search checks states in order of distance, so the first route to each point is a shortest one for these two moves.', '每个点代表一种魔方状态，每条线代表一次允许的转动。广度优先搜索按距离由近到远检查状态，因此只使用这两种转动时，第一次找到的就是到该点的最短路径。', '点はそれぞれ異なるキューブの状態を表し、線は使える回転1回を表します。幅優先探索は近い状態から調べるため、各点に初めて到達した経路が、この2種類の回転での最短経路です。')}</p>
+          <p class="graph-note">${t('The full solver can use all six faces, so it may find a shorter route.', '完整求解器可以转动全部六个面，有时能找到更短的路径。', '全6面を回せるソルバーでは、さらに短い経路が見つかることがあります。')}</p>
           <div class="graph-actions">
-            <button type="button" class="button button-primary" id="graph-play-route">Play route</button>
-            <button type="button" class="button button-secondary" id="graph-open-solver">Solve with all face turns</button>
+            <button type="button" class="button button-primary" id="graph-play-route">${t('Play route', '播放路径', '経路を再生')}</button>
+            <button type="button" class="button button-secondary" id="graph-open-solver">${t('Solve with all face turns', '用全部面转动求解', '全6面の回転で解く')}</button>
           </div>
         </div>
       </section>
@@ -147,10 +148,10 @@ export function mountGraph(container, { onSolve } = {}) {
     route = path.map(({ move }) => move);
     cube.reset(route, { orientation: 'yellowUp' });
     play.disabled = !route.length;
-    find('graph-distance').textContent = depth === 1 ? '1 turn away' : `${depth} turns away`;
+    find('graph-distance').textContent = t(depth === 1 ? '1 turn away' : `${depth} turns away`, `相距 ${depth} 步`, `距離 ${depth} 手`);
     const strip = find('graph-moves');
     strip.replaceChildren(...moveChips(route));
-    if (!route.length) strip.textContent = 'Already solved.';
+    if (!route.length) strip.textContent = t('Already solved.', '已复原。', '完成しています。');
   }
 
   function draw() {
@@ -172,14 +173,22 @@ export function mountGraph(container, { onSolve } = {}) {
       button.type = 'button';
       button.className = 'graph-node';
       button.textContent = id === 0 ? 'S' : String(id);
-      button.setAttribute('aria-label', id === 0 ? 'Solved state' : `State ${id}, ${depth} ${depth === 1 ? 'turn' : 'turns'} from solved`);
+      button.setAttribute('aria-label', id === 0 ? t('Solved state', '复原状态', '完成状態') : t(
+        `State ${id}, ${depth} ${depth === 1 ? 'turn' : 'turns'} from solved`,
+        `状态 ${id}，距复原状态 ${depth} 步`,
+        `状態 ${id}、完成状態から ${depth} 手`,
+      ));
       button.style.setProperty('--x', `${x}%`);
       button.style.setProperty('--y', `${y}%`);
       button.addEventListener('click', () => choose(id));
       return { button, id };
     });
     nodeGroup.replaceChildren(...nodes.map(({ button }) => button));
-    find('graph-stats').textContent = `${graph.nodes.length} states · Max distance ${graph.maxDistance}`;
+    find('graph-stats').textContent = t(
+      `${graph.nodes.length} states · Max distance ${graph.maxDistance}`,
+      `${graph.nodes.length} 种状态 · 最大距离 ${graph.maxDistance} 步`,
+      `${graph.nodes.length} 状態 · 最大距離 ${graph.maxDistance} 手`,
+    );
     choose(graph.nodes.length - 1);
   }
 

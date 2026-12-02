@@ -93,6 +93,7 @@ h1:focus { outline: none; }
 .step-mark { width: 7px; height: 7px; border-radius: 1.5px; background: #3866e9; }
 .page-intro h1 { margin: 11px 0 8px; color: #171b28; font-size: clamp(2.45rem, 4.4vw, 4.25rem); font-weight: 800; letter-spacing: -.057em; line-height: 1.01; }
 .title-period { color: var(--blue); }
+:lang(zh-CN) .page-intro h1, :lang(ja) .page-intro h1 { letter-spacing: -.027em; }
 .page-intro p { margin: 13px 0 0; max-width: 68ch; font-size: clamp(1rem, 1.24vw, 1.16rem); line-height: 1.55; color: var(--muted); }
 .lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: 23px; }
 .lesson-copy { min-width: 0; }
@@ -254,9 +255,12 @@ h1:focus { outline: none; }
 
 .inline-moves { font-family: var(--mono); font-weight: 650; font-size: .94em; color: #2551c5; }
 
-.header-inner { grid-template-columns: minmax(135px, 1fr) auto minmax(135px, 1fr); }
-.nav-extra { margin-left: -4px; }
-.catalog-nav-short { display: none; }
+.header-inner { grid-template-columns: minmax(110px, 1fr) auto minmax(235px, 1fr); gap: 12px; }
+.header-tools { display: inline-flex; align-items: center; justify-self: end; gap: 8px; }
+.language-control { position: relative; display: inline-flex; align-items: center; }
+.language-control .icon { position: absolute; z-index: 1; inset-inline-start: 9px; width: 17px; height: 17px; pointer-events: none; color: var(--muted); }
+.language-control select { appearance: none; min-height: 38px; padding: 6px 27px 6px 31px; border: 1px solid #e0e2ea; border-radius: 8px; color: var(--ink); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23454a59' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center / 13px no-repeat; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.catalog-nav-short, .scan-nav-short { display: none; }
 .lesson-library { text-decoration: none; }
 .advanced-notation { margin-top: 14px; border: 1px solid #e0e6f2; border-radius: 8px; padding: 10px 12px; }
 .advanced-notation summary { cursor: pointer; font-size: .92rem; font-weight: 700; color: #30416b; }
@@ -327,8 +331,13 @@ h1:focus { outline: none; }
   .solution-layout { gap: 13px; }
   .solution-guide { padding: 14px; }
 }
+@media (max-width: 850px) {
+  .site-header { height: auto; }
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; padding: 10px 15px 6px; gap: 5px 10px; }
+  .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .header-tools { grid-column: 2; grid-row: 1; }
+}
 @media (max-width: 750px) {
-  .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
   .mobile-lessons .course-switch { margin: 0 8px 8px; }
   .solution-layout { grid-template-columns: minmax(0, 1fr); }
   .solution-stage { height: clamp(257px, 68vw, 420px); }
@@ -339,7 +348,8 @@ h1:focus { outline: none; }
   .catalog-nav-short { display: inline; }
 }
 @media (max-width: 550px) {
-  .nav-extra { display: none; }
+  .scan-nav-label { display: none; }
+  .scan-nav-short { display: inline; }
   .site-nav .nav-link .icon { display: none; }
   .site-nav .nav-link { padding-inline: 7px; }
   .reference-button { font-size: 0; padding-inline: 7px; }
@@ -947,6 +957,7 @@ h1:focus { outline: none; }
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M4 12h16"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".5"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Zm-8.5 8.5L12 17l8.5-4.5m-17 4L12 21l8.5-4.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.2 2.5 3.25 5.5 3.25 9s-1.05 6.5-3.25 9c-2.2-2.5-3.25-5.5-3.25-9S9.8 5.5 12 3Z"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -959,9 +970,12 @@ h1:focus { outline: none; }
         <a id="nav-learn" class="nav-link is-active" href="#learn/white-cross" aria-current="page"><svg class="icon"><use href="#i-book"/></svg>Learn</a>
         <a id="nav-algorithms" class="nav-link" href="#algorithms/oll" aria-label="Algorithms"><svg class="icon"><use href="#i-grid"/></svg><span class="catalog-nav-label">Algorithms</span><span class="catalog-nav-short" aria-hidden="true">Cases</span></a>
         <a id="nav-practice" class="nav-link" href="#practice" aria-label="Practice"><svg class="icon"><use href="#i-cube"/></svg><span class="practice-nav-label">Practice</span></a>
-        <a id="nav-scan" class="nav-link" href="#scan"><svg class="icon"><use href="#i-scan"/></svg>Scan<span class="nav-extra"> &amp; solve</span></a>
+        <a id="nav-scan" class="nav-link" href="#scan" aria-label="Scan &amp; solve"><svg class="icon"><use href="#i-scan"/></svg><span class="scan-nav-label">Scan &amp; solve</span><span class="scan-nav-short" aria-hidden="true">Scan</span></a>
       </nav>
-      <button class="button reference-button" type="button" id="open-notation" aria-label="Move notation"><svg class="icon"><use href="#i-key"/></svg>Move notation</button>
+      <div class="header-tools">
+        <button class="button reference-button" type="button" id="open-notation" aria-label="Move notation"><svg class="icon"><use href="#i-key"/></svg>Move notation</button>
+        <label class="language-control"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span class="visually-hidden">Language</span><select id="language-select"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label>
+      </div>
     </div>
   </header>
 
@@ -2809,6 +2823,10 @@ const catalog_js_1 = require("./catalog.js");
 const catalog_data_js_1 = require("./catalog-data.js");
 const oll_catalog_js_1 = require("./oll-catalog.js");
 const pll_catalog_js_1 = require("./pll-catalog.js");
+const i18n_js_1 = require("./i18n.js");
+const page_locales_js_1 = require("./page-locales.js");
+const lesson_locales_js_1 = require("./lesson-locales.js");
+(0, page_locales_js_1.localizePage)(document);
 const byId = (id) => document.getElementById(id);
 const svgIcon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const formatMove = (move) => move.replace("'", '′');
@@ -2836,14 +2854,33 @@ const shortestLesson = {
     setup: shortestSetup,
     moves: (0, cube_js_1.invertMoves)(shortestSetup),
 };
-const courses = { beginner: lessons_js_1.lessons, advanced: [...advanced_js_1.advancedLessons, shortestLesson] };
+const locale = (0, i18n_js_1.getLocale)();
+const courses = {
+    beginner: (0, lesson_locales_js_1.localizeLessons)(lessons_js_1.lessons, locale),
+    advanced: (0, lesson_locales_js_1.localizeLessons)([...advanced_js_1.advancedLessons, shortestLesson], locale),
+};
+const languageStateKey = 'cube-club:language-switch';
+const restored = restoreLanguageState();
 let course = 'beginner';
 let lessons = courses[course];
-let solutionInput;
+let solutionInput = restored?.solutionInput;
+let restoredExample = restored?.example;
 let graphMounted = false;
 let catalog;
 const solution = (0, solution_js_1.mountSolution)();
 const scanner = (0, scanner_js_1.mountScanner)(byId('scan-mount'), { onSolve: (facelets) => launchSolution(facelets) });
+if (restored?.scanner)
+    scanner.restore?.(restored.scanner);
+function restoreLanguageState() {
+    try {
+        const record = JSON.parse(sessionStorage.getItem(languageStateKey) || 'null');
+        sessionStorage.removeItem(languageStateKey);
+        if (record?.locale === locale && record.path === window.location.pathname)
+            return record;
+    }
+    catch { /* The choice still works through the URL. */ }
+    return undefined;
+}
 function launchSolution(facelets, options = {}) {
     solutionInput = { facelets, options };
     window.location.hash = '#solution';
@@ -2861,7 +2898,7 @@ function crossHighlight(vertical) {
     };
 }
 const storageKey = 'cube-club:lessons-completed';
-const faces = { U: 'Up', D: 'Down', L: 'Left', R: 'Right', F: 'Front', B: 'Back' };
+const faces = { U: (0, page_locales_js_1.ui)('Up'), D: (0, page_locales_js_1.ui)('Down'), L: (0, page_locales_js_1.ui)('Left'), R: (0, page_locales_js_1.ui)('Right'), F: (0, page_locales_js_1.ui)('Front'), B: (0, page_locales_js_1.ui)('Back') };
 const stickerPatterns = [
     ['blue', [1, 3, 4, 5, 7]], ['blue', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['green', [3, 4, 5, 6, 7, 8]],
     ['yellow', [1, 3, 4, 5, 7]], ['yellow', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['red', [0, 2, 6, 8]], ['green', [1, 3, 4, 5, 7]],
@@ -2895,9 +2932,45 @@ let moveIndex = 0;
 let playing = false;
 let turning = false;
 let viewingGoal = false;
-let practiceHistory = [];
+let practiceHistory = restored?.practice?.moves || [];
 let practiceRevision = 0;
-let practiceAnnouncement = '';
+let practiceAnnouncement = restored?.practice?.announcement || '';
+if (restored?.practice?.stickers) {
+    practiceCube.loadStickers(restored.practice.stickers, { orientation: 'whiteUp' });
+    byId('scramble-notation').textContent = restored.practice.scramble;
+    byId('scramble-output').hidden = !restored.practice.scramble;
+}
+const languageSelect = byId('language-select');
+languageSelect.value = locale;
+languageSelect.addEventListener('change', () => {
+    if (languageSelect.value === locale)
+        return;
+    let hash = window.location.hash;
+    if (hash.startsWith('#algorithms')) {
+        const selected = catalog?.getSelection?.();
+        if (selected?.id)
+            hash = `#algorithms/${selected.kind}/${selected.id}`;
+    }
+    const currentMethod = hash === '#solution' && solution.getMethod?.();
+    const savedSolution = solutionInput && (currentMethod ? {
+        ...solutionInput,
+        options: { ...solutionInput.options, method: currentMethod },
+    } : solutionInput);
+    const practice = hash === '#practice' ? {
+        stickers: practiceCube.getStickers(), moves: practiceHistory,
+        announcement: practiceAnnouncement,
+        scramble: byId('scramble-output').hidden ? '' : byId('scramble-notation').textContent,
+    } : undefined;
+    try {
+        sessionStorage.setItem(languageStateKey, JSON.stringify({
+            locale: languageSelect.value, path: window.location.pathname,
+            solutionInput: savedSolution, scanner: scanner.snapshot?.(), practice,
+            example: currentDemo && { hash, index: Number(byId('case-select').value), goal: viewingGoal },
+        }));
+    }
+    catch { /* Routes and progress work without temporary data. */ }
+    (0, i18n_js_1.switchLocale)(languageSelect.value, hash);
+});
 function addTextWithMoves(element, text) {
     element.replaceChildren();
     const moves = /\b[UDLRFB][′']?2?(?: [UDLRFB][′']?2?)*(?![A-Za-z0-9])/g;
@@ -2918,7 +2991,8 @@ function renderProgress() {
     byId('progress-fill').style.width = `${count / lessons.length * 100}%`;
     byId('progress-fill').parentElement.setAttribute('aria-valuenow', count);
     byId('progress-fill').parentElement.setAttribute('aria-valuemax', lessons.length);
-    byId('mobile-lesson-label').textContent = `${course === 'advanced' ? 'Advanced' : 'Beginner'} · Lesson ${lessonIndex + 1} of ${lessons.length}`;
+    const level = (0, page_locales_js_1.ui)(course === 'advanced' ? 'Advanced' : 'Beginner');
+    byId('mobile-lesson-label').textContent = `${level} · ${(0, i18n_js_1.t)(`Lesson ${lessonIndex + 1} of ${lessons.length}`, `第 ${lessonIndex + 1} 课，共 ${lessons.length} 课`, `レッスン ${lessonIndex + 1} / ${lessons.length}`)}`;
     for (const list of [byId('lesson-nav'), byId('mobile-lesson-nav')]) {
         for (const [index, link] of [...list.children].entries()) {
             const done = completed.has(lessons[index].id);
@@ -2927,14 +3001,14 @@ function renderProgress() {
                 link.setAttribute('aria-current', 'step');
             else
                 link.removeAttribute('aria-current');
-            link.setAttribute('aria-label', `${lessons[index].title}${done ? ', completed' : ''}`);
+            link.setAttribute('aria-label', `${lessons[index].title}${done ? (0, i18n_js_1.t)(', completed', '（已完成）', '（完了）') : ''}`);
         }
     }
 }
 function setupNavigation() {
     byId('lesson-nav').replaceChildren();
     byId('mobile-lesson-nav').replaceChildren();
-    byId('course-heading').textContent = course === 'advanced' ? 'Advanced methods' : 'Beginner method';
+    byId('course-heading').textContent = (0, page_locales_js_1.ui)(course === 'advanced' ? 'Advanced methods' : 'Beginner method');
     for (const link of document.querySelectorAll('[data-course]')) {
         if (link.dataset.course === course)
             link.setAttribute('aria-current', 'true');
@@ -2958,11 +3032,12 @@ function updatePlayback() {
     const moveCount = currentDemo.moves.length;
     const atEnd = moveIndex >= moveCount;
     const play = byId('demo-play');
-    play.innerHTML = `${svgIcon(playing ? 'pause' : atEnd ? 'reset' : 'play')}<span>${playing ? 'Pause' : atEnd ? 'Replay moves' : 'Play moves'}</span>`;
+    const playLabel = playing ? (0, i18n_js_1.t)('Pause', '暂停', '一時停止') : atEnd ? (0, i18n_js_1.t)('Replay moves', '重新播放', 'もう一度再生') : (0, page_locales_js_1.ui)('Play moves');
+    play.innerHTML = `${svgIcon(playing ? 'pause' : atEnd ? 'reset' : 'play')}<span>${playLabel}</span>`;
     play.disabled = turning && !playing;
     byId('demo-next').disabled = playing || turning || atEnd;
     byId('demo-previous').disabled = playing || turning || moveIndex === 0;
-    byId('demo-move-count').textContent = `${moveIndex} / ${moveCount} ${moveCount === 1 ? 'move' : 'moves'}`;
+    byId('demo-move-count').textContent = `${moveIndex} / ${moveCount} ${(0, i18n_js_1.t)(moveCount === 1 ? 'move' : 'moves', '步', '手')}`;
     for (const [index, chip] of [...byId('demo-moves').children].entries()) {
         chip.classList.toggle('is-past', index < moveIndex);
         chip.classList.toggle('is-current', index === moveIndex);
@@ -3003,7 +3078,7 @@ function showGoal(show) {
     byId('demo-controls').hidden = show;
     byId('goal-controls').hidden = !show;
     const reset = byId('demo-reset');
-    const resetLabel = show ? 'Reset viewing angle' : 'Reset demonstration';
+    const resetLabel = (0, page_locales_js_1.ui)(show ? 'Reset viewing angle' : 'Reset demonstration');
     reset.title = resetLabel;
     reset.setAttribute('aria-label', resetLabel);
     if (!show) {
@@ -3014,7 +3089,7 @@ function showGoal(show) {
     playing = false;
     updatePlayback();
     const lesson = lessons[lessonIndex];
-    byId('stage-label').textContent = 'LESSON GOAL';
+    byId('stage-label').textContent = (0, i18n_js_1.t)('LESSON GOAL', '课程目标', 'レッスンの完成形');
     byId('goal-caption').textContent = lesson.goalCaption || (course === 'beginner' ? goalCaptions[lessonIndex] : lesson.summary);
     const view = goalCube.defaultView;
     const inspectUnderneath = ['white-cross', 'white-corners', 'cfop-cross', 'cfop-f2l'].includes(lesson.id);
@@ -3038,10 +3113,10 @@ async function stepDemo(revision, direction) {
         moveIndex += direction;
     if (moveIndex === currentDemo.moves.length) {
         playing = false;
-        byId('demo-status').textContent = 'Demonstration complete. Select Goal to inspect the checkpoint.';
+        byId('demo-status').textContent = (0, i18n_js_1.t)('Demonstration complete. Select Goal to inspect the checkpoint.', '演示完毕。选择「目标」查看完成状态。', 'デモが完了しました。「完成形」で確認しましょう。');
     }
     else if (turned && !playing) {
-        byId('demo-status').textContent = `After ${moveIndex} of ${currentDemo.moves.length} moves.`;
+        byId('demo-status').textContent = (0, i18n_js_1.t)(`After ${moveIndex} of ${currentDemo.moves.length} moves.`, `已完成 ${moveIndex} 步，共 ${currentDemo.moves.length} 步。`, `${currentDemo.moves.length} 手のうち ${moveIndex} 手が完了しました。`);
     }
     updatePlayback();
     return turned;
@@ -3077,10 +3152,10 @@ function renderLesson(index) {
     lessonIndex = index;
     const lesson = lessons[index];
     byId('nav-learn').href = lessonUrl(lesson);
-    byId('step-label').textContent = `STEP ${index + 1} OF ${lessons.length}`;
+    byId('step-label').textContent = (0, i18n_js_1.t)(`STEP ${index + 1} OF ${lessons.length}`, `第 ${index + 1} 步，共 ${lessons.length} 步`, `ステップ ${index + 1} / ${lessons.length}`);
     const period = document.createElement('span');
     period.className = 'title-period';
-    period.textContent = '.';
+    period.textContent = (0, page_locales_js_1.ui)('.');
     byId('lesson-heading').replaceChildren(lesson.heading, period);
     byId('lesson-summary').textContent = lesson.summary;
     addTextWithMoves(byId('lesson-intro'), lesson.intro);
@@ -3105,7 +3180,8 @@ function renderLesson(index) {
     library.hidden = !lastLayerLibrary;
     if (lastLayerLibrary) {
         library.href = `#algorithms/${lastLayerLibrary}`;
-        library.querySelector('span').textContent = `Open the full ${lastLayerLibrary.toUpperCase()} library`;
+        const name = lastLayerLibrary.toUpperCase();
+        library.querySelector('span').textContent = (0, i18n_js_1.t)(`Open the full ${name} library`, `查看完整 ${name} 公式库`, `${name} 手順集を開く`);
     }
     const graph = byId('graph-lab');
     graph.hidden = !isShortest;
@@ -3118,13 +3194,17 @@ function renderLesson(index) {
     byId('advanced-resources').hidden = course !== 'advanced' || isShortest;
     byId('optimal-resources').hidden = !isShortest;
     byId('previous-lesson').hidden = index === 0;
-    byId('complete-lesson').querySelector('span').textContent = index === lessons.length - 1 ? 'Mark complete' : 'Mark complete & continue';
+    byId('complete-lesson').querySelector('span').textContent = (0, page_locales_js_1.ui)(index === lessons.length - 1 ? 'Mark complete' : 'Mark complete & continue');
     byId('completion-status').hidden = true;
     byId('case-select-wrap').hidden = !lesson.cases?.length;
     const options = [lesson.demoTitle, ...(lesson.cases || []).map(({ title }) => title)];
     byId('case-select').replaceChildren(...options.map((title, i) => new Option(title, i)));
-    setDemoCase(0);
-    showGoal(false);
+    const example = restoredExample?.hash === window.location.hash ? restoredExample : undefined;
+    restoredExample = undefined;
+    const exampleIndex = Number.isInteger(example?.index) && example.index >= 0 && example.index < options.length ? example.index : 0;
+    byId('case-select').value = String(exampleIndex);
+    setDemoCase(exampleIndex);
+    showGoal(Boolean(example?.goal));
     renderProgress();
 }
 byId('previous-lesson').addEventListener('click', () => goToLesson(lessonIndex - 1));
@@ -3141,22 +3221,31 @@ byId('complete-lesson').addEventListener('click', () => {
     }
     const message = byId('completion-status');
     message.hidden = false;
-    message.textContent = lessons.every(({ id }) => completed.has(id)) ? 'All lessons in this track are complete.' : 'Final lesson marked complete.';
+    message.textContent = lessons.every(({ id }) => completed.has(id))
+        ? (0, i18n_js_1.t)('All lessons in this track are complete.', '此学习路线的课程已全部完成。', 'このコースの全レッスンが完了しました。')
+        : (0, i18n_js_1.t)('Final lesson marked complete.', '最后一课已标记为完成。', '最後のレッスンを完了にしました。');
 });
 function updatePractice() {
     const solved = practiceCube.isSolved();
-    byId('practice-status').textContent = solved ? 'SOLVED' : practiceAnnouncement || 'IN PROGRESS';
+    byId('practice-status').textContent = solved ? (0, page_locales_js_1.ui)('SOLVED') : practiceAnnouncement === 'scrambled'
+        ? (0, i18n_js_1.t)('SCRAMBLED', '已打乱', 'スクランブル済み') : (0, i18n_js_1.t)('IN PROGRESS', '练习中', '練習中');
     byId('practice-undo').disabled = practiceHistory.length === 0;
 }
+const directions = [
+    ['', (0, i18n_js_1.t)('clockwise', '顺时针转动', '時計回りに回す')],
+    ["'", (0, i18n_js_1.t)('counterclockwise', '逆时针转动', '反時計回りに回す')],
+    ['2', (0, i18n_js_1.t)('180 degrees', '转动 180°', '180° 回す')],
+];
 for (const face of Object.keys(faces)) {
-    for (const [suffix, direction] of [['', 'clockwise'], ["'", 'counterclockwise'], ['2', '180 degrees']]) {
+    for (const [suffix, direction] of directions) {
         const move = face + suffix;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'button button-secondary';
         button.textContent = formatMove(move);
-        button.setAttribute('aria-label', `${move}, ${faces[face]} face ${direction}`);
-        button.title = `${faces[face]} face ${direction}`;
+        const instruction = (0, i18n_js_1.t)(`${faces[face]} face ${direction}`, `${faces[face]}面${direction}`, `${faces[face]}の面を${direction}`);
+        button.setAttribute('aria-label', `${formatMove(move)} · ${instruction}`);
+        button.title = instruction;
         button.addEventListener('click', async () => {
             const revision = practiceRevision;
             if (await practiceCube.turn(move) && revision === practiceRevision) {
@@ -3172,7 +3261,7 @@ byId('practice-scramble').addEventListener('click', () => {
     practiceRevision += 1;
     const scramble = practiceCube.scramble();
     practiceHistory = [];
-    practiceAnnouncement = 'SCRAMBLED';
+    practiceAnnouncement = 'scrambled';
     byId('scramble-notation').textContent = scramble.map(formatMove).join(' ');
     byId('scramble-output').hidden = false;
     updatePractice();
@@ -3266,7 +3355,7 @@ function navigate(focus = false) {
 }
 for (const { label, href } of advanced_js_1.advancedResources) {
     const link = document.createElement('a');
-    link.textContent = label;
+    link.textContent = (0, page_locales_js_1.ui)(label);
     link.href = href;
     link.target = '_blank';
     link.rel = 'noreferrer';
@@ -5270,16 +5359,31 @@ exports.readStickerGrid = readStickerGrid;
 exports.calibrateStickers = calibrateStickers;
 exports.mountScanner = mountScanner;
 const solver_js_1 = require("./solver.js");
-const labels = {
-    U: ['Yellow', '#f6cb35', 'blue', 'green'],
-    R: ['Orange', '#f68a3d', 'yellow', 'green on the left'],
-    F: ['Green', '#19a877', 'yellow', 'orange on the right'],
-    D: ['White', '#f7f6ef', 'green', 'blue'],
-    L: ['Red', '#e96065', 'yellow', 'green on the right'],
-    B: ['Blue', '#4178d6', 'yellow', 'red on the right'],
+const i18n_js_1 = require("./i18n.js");
+const solve_locales_js_1 = require("./solve-locales.js");
+const colors = {
+    U: ['Yellow', '黄色', '黄色', '#f6cb35'],
+    R: ['Orange', '橙色', 'オレンジ', '#f68a3d'],
+    F: ['Green', '绿色', '緑', '#19a877'],
+    D: ['White', '白色', '白', '#f7f6ef'],
+    L: ['Red', '红色', '赤', '#e96065'],
+    B: ['Blue', '蓝色', '青', '#4178d6'],
 };
+const colorName = (face) => (0, i18n_js_1.t)(...colors[face].slice(0, 3));
+const lowerColor = (face) => colorName(face).toLowerCase();
+const faceName = (face) => (0, i18n_js_1.t)(`${colorName(face)} face`, `${colorName(face)}面`, `${colorName(face)}の面`);
+const completedCount = (count) => (0, i18n_js_1.t)(`${count} / 6 faces`, `${count} / 6 面`, `${count} / 6 面`);
+const colorList = (faces) => (0, i18n_js_1.t)(faces.map(lowerColor).join(', '), faces.map(faceName).join('、'), faces.map(faceName).join('、'));
 const faceOrder = ['F', 'R', 'B', 'L', 'U', 'D'];
 const solverOrder = 'URFDLB';
+const orientations = {
+    F: ['U', 'R', 'right'],
+    R: ['U', 'F', 'left'],
+    B: ['U', 'L', 'right'],
+    L: ['U', 'F', 'right'],
+    U: ['B', 'F', 'below'],
+    D: ['F', 'B', 'below'],
+};
 const referenceColors = {
     U: [[255, 210, 15], [250, 220, 60]],
     R: [[255, 116, 20], [255, 150, 40]],
@@ -5482,19 +5586,19 @@ function calibrateStickers(faces) {
     });
     return closePairs;
 }
-const layout = `
+const layout = () => `
   <div class="scan-layout">
     <section class="scan-card scan-camera-card" aria-labelledby="camera-card-title">
       <header class="scan-card-header">
-        <h2 id="camera-card-title">${cameraIcon} Camera scan</h2>
-        <span class="scan-camera-state" id="scan-camera-state">Camera off</span>
+        <h2 id="camera-card-title">${cameraIcon} ${(0, i18n_js_1.t)('Camera scan', '摄像头扫描', 'カメラで読み取る')}</h2>
+        <span class="scan-camera-state" id="scan-camera-state">${(0, i18n_js_1.t)('Camera off', '摄像头已关闭', 'カメラ停止中')}</span>
       </header>
       <div class="scan-preview" id="scan-preview" data-active="false">
         <video id="scan-video" autoplay playsinline muted aria-hidden="true"></video>
         <div class="scan-placeholder" id="scan-placeholder">
           <span class="scan-camera-emblem">${cameraIcon}</span>
-          <strong>Scan all six faces</strong>
-          <span>Align one face at a time with the guide.</span>
+          <strong>${(0, i18n_js_1.t)('Scan all six faces', '扫描全部六个面', '6面すべてを読み取る')}</strong>
+          <span>${(0, i18n_js_1.t)('Align one face at a time with the guide.', '每次将一个面对准取景框。', 'ガイドに1面ずつ合わせてください。')}</span>
         </div>
         <span class="scan-frame-state" id="scan-frame-state" hidden></span>
         <div class="scan-frame" id="scan-frame" hidden aria-hidden="true">
@@ -5503,34 +5607,34 @@ const layout = `
       </div>
       <div class="scan-camera-controls">
         <div class="scan-camera-actions">
-          <button class="button button-primary" type="button" id="scan-camera-toggle">${cameraIcon}<span>Start camera</span></button>
-          <button class="button button-secondary" type="button" id="scan-capture" disabled>${icon('grid')} Capture face</button>
-          <label class="scan-auto"><input id="scan-auto" type="checkbox" checked> Auto capture</label>
+          <button class="button button-primary" type="button" id="scan-camera-toggle">${cameraIcon}<span>${(0, i18n_js_1.t)('Start camera', '启动摄像头', 'カメラを起動')}</span></button>
+          <button class="button button-secondary" type="button" id="scan-capture" disabled>${icon('grid')} ${(0, i18n_js_1.t)('Capture face', '拍摄此面', 'この面を撮影')}</button>
+          <label class="scan-auto"><input id="scan-auto" type="checkbox" checked> ${(0, i18n_js_1.t)('Auto capture', '自动拍摄', '自動撮影')}</label>
         </div>
         <p class="scan-orient" id="scan-orient"></p>
         <p class="scan-camera-message" id="scan-camera-message" role="status"></p>
-        <p class="scan-privacy">Camera processing stays on this device.</p>
+        <p class="scan-privacy">${(0, i18n_js_1.t)('Camera processing stays on this device.', '摄像头画面仅在本机处理。', 'カメラの映像はこの端末内で処理されます。')}</p>
       </div>
     </section>
     <section class="scan-card scan-review-card" aria-labelledby="scan-review-title">
       <header class="scan-card-header">
-        <h2 id="scan-review-title">${icon('grid')} Review stickers</h2>
-        <span class="scan-count" id="scan-count">0 / 6 faces</span>
+        <h2 id="scan-review-title">${icon('grid')} ${(0, i18n_js_1.t)('Review stickers', '检查贴纸', 'ステッカーを確認')}</h2>
+        <span class="scan-count" id="scan-count">${(0, i18n_js_1.t)('0 / 6 faces', '0 / 6 面', '0 / 6 面')}</span>
       </header>
       <div class="scan-review-body">
-        <div class="scan-faces" id="scan-faces" role="group" aria-label="Cube face"></div>
-        <div class="scan-edit-heading"><h3 id="scan-grid-heading">Green face</h3><button class="icon-button" id="scan-rotate" type="button" title="Rotate stickers 90 degrees clockwise" aria-label="Rotate stickers 90 degrees clockwise">${icon('reset')}</button></div>
+        <div class="scan-faces" id="scan-faces" role="group" aria-label="${(0, i18n_js_1.t)('Cube face', '魔方面', 'キューブの面')}"></div>
+        <div class="scan-edit-heading"><h3 id="scan-grid-heading">${(0, i18n_js_1.t)('Green face', '绿色面', '緑の面')}</h3><button class="icon-button" id="scan-rotate" type="button" title="${(0, i18n_js_1.t)('Rotate stickers 90 degrees clockwise', '将贴纸顺时针旋转 90°', 'ステッカーを時計回りに90°回す')}" aria-label="${(0, i18n_js_1.t)('Rotate stickers 90 degrees clockwise', '将贴纸顺时针旋转 90°', 'ステッカーを時計回りに90°回す')}">${icon('reset')}</button></div>
         <div class="scan-grid" id="scan-grid" role="group" aria-labelledby="scan-grid-heading"></div>
-        <p class="scan-edit-help">Pick a color, then select a sticker.</p>
-        <div class="scan-palette" id="scan-palette" role="group" aria-label="Sticker color"></div>
+        <p class="scan-edit-help">${(0, i18n_js_1.t)('Pick a color, then select a sticker.', '先选颜色，再点选贴纸。', '色を選んで、変更するステッカーを選択してください。')}</p>
+        <div class="scan-palette" id="scan-palette" role="group" aria-label="${(0, i18n_js_1.t)('Sticker color', '贴纸颜色', 'ステッカーの色')}"></div>
         <p class="scan-validation" id="scan-validation" role="status"></p>
         <div class="scan-review-actions">
-          <button class="button button-secondary" type="button" id="scan-next">Next face</button>
-          <button class="button button-primary" type="button" id="scan-solve" disabled>${icon('check')} Use this cube</button>
+          <button class="button button-secondary" type="button" id="scan-next">${(0, i18n_js_1.t)('Next face', '下一面', '次の面')}</button>
+          <button class="button button-primary" type="button" id="scan-solve" disabled>${icon('check')} ${(0, i18n_js_1.t)('Use this cube', '用此局面求解', 'この状態で解く')}</button>
         </div>
         <div class="scan-utilities">
-          <button class="text-button" type="button" id="scan-example">Load example</button>
-          <button class="text-button" type="button" id="scan-clear">Clear stickers</button>
+          <button class="text-button" type="button" id="scan-example">${(0, i18n_js_1.t)('Load example', '载入示例', 'サンプルを読み込む')}</button>
+          <button class="text-button" type="button" id="scan-clear">${(0, i18n_js_1.t)('Clear stickers', '清空贴纸', 'ステッカーを消去')}</button>
         </div>
       </div>
     </section>
@@ -5539,21 +5643,26 @@ function newFaces() {
     return Object.fromEntries(faceOrder.map((face) => [face, Array.from({ length: 9 }, (_, index) => index === 4 ? { ...emptyCell(), face, fixed: true } : emptyCell())]));
 }
 function getInstructions(face) {
-    const [name, , top, side] = labels[face];
-    const vertical = face === 'U' || face === 'D';
-    return `${name} center toward the camera. Keep the ${top} center above ${vertical ? `and ${side} center below` : `with ${side}`}.`;
+    const [top, side, direction] = orientations[face];
+    const name = colorName(face);
+    const topColor = lowerColor(top);
+    const sideColor = lowerColor(side);
+    const enDirection = direction === 'below' ? `and ${sideColor} center below` : `with ${sideColor} on the ${direction}`;
+    const zhDirection = { below: '下方', right: '右侧', left: '左侧' }[direction];
+    const jaDirection = { below: '下', right: '右', left: '左' }[direction];
+    return (0, i18n_js_1.t)(`${name} center toward the camera. Keep the ${topColor} center above ${enDirection}.`, `将${name}中心块朝向摄像头。${topColor}中心块朝上，${sideColor}中心块在${zhDirection}。`, `${name}のセンターをカメラに向け、${topColor}のセンターを上に、${sideColor}のセンターを${jaDirection}にしてください。`);
 }
 function cameraError(error) {
     if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError')
-        return 'Camera access was blocked. Allow it in your browser or enter the colors by hand.';
+        return (0, i18n_js_1.t)('Camera access was blocked. Allow it in your browser or enter the colors by hand.', '浏览器禁止了摄像头访问。请授权，或手动输入颜色。', 'カメラへのアクセスが拒否されました。ブラウザーで許可するか、色を手入力してください。');
     if (error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError')
-        return 'No camera was found. You can still enter the colors by hand.';
+        return (0, i18n_js_1.t)('No camera was found. You can still enter the colors by hand.', '未找到摄像头。仍可手动输入颜色。', 'カメラが見つかりません。色は手入力できます。');
     if (error?.name === 'NotReadableError')
-        return 'The camera is busy. Close other apps using it or enter the colors by hand.';
-    return 'The camera could not start. You can still enter the colors by hand.';
+        return (0, i18n_js_1.t)('The camera is busy. Close other apps using it or enter the colors by hand.', '摄像头正忙。请关闭正在使用它的应用，或手动输入颜色。', 'カメラは使用中です。カメラを使っているアプリを閉じるか、色を手入力してください。');
+    return (0, i18n_js_1.t)('The camera could not start. You can still enter the colors by hand.', '无法启动摄像头。仍可手动输入颜色。', 'カメラを起動できませんでした。色は手入力できます。');
 }
 function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } = {}) {
-    container.innerHTML = layout;
+    container.innerHTML = layout();
     const find = (name) => container.querySelector(`#scan-${name}`);
     const video = find('video');
     const frame = find('frame');
@@ -5575,7 +5684,8 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
     let calibration;
     let armAt = 0;
     for (const letter of faceOrder) {
-        const [name, color] = labels[letter];
+        const name = colorName(letter);
+        const color = colors[letter][3];
         const button = container.ownerDocument.createElement('button');
         button.type = 'button';
         button.className = 'scan-face';
@@ -5601,7 +5711,8 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
         find('grid').append(button);
     }
     for (const letter of faceOrder) {
-        const [name, color] = labels[letter];
+        const name = colorName(letter);
+        const color = colors[letter][3];
         const button = container.ownerDocument.createElement('button');
         button.type = 'button';
         button.className = 'scan-color';
@@ -5634,21 +5745,25 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
         for (const [letter, button] of facesUi) {
             button.dataset.complete = isComplete(letter);
             button.setAttribute('aria-pressed', String(letter === face));
-            button.setAttribute('aria-label', `${labels[letter][0]} face${isComplete(letter) ? ', filled' : ''}`);
+            button.setAttribute('aria-label', faceName(letter) + (isComplete(letter) ? (0, i18n_js_1.t)(', filled', '，已填满', '、入力済み') : ''));
         }
-        find('grid-heading').textContent = `${labels[face][0]} face`;
+        find('grid-heading').textContent = faceName(face);
         find('orient').textContent = getInstructions(face);
-        find('count').textContent = `${complete} / 6 faces`;
+        find('count').textContent = completedCount(complete);
         find('next').disabled = complete === 6 && face === faceOrder.at(-1);
         find('rotate').disabled = faces[face].every(({ face }, index) => index === 4 || !face);
         for (const [index, button] of stickersUi.entries()) {
             const cell = faces[face][index];
-            const name = cell.face ? labels[cell.face][0] : 'Unfilled';
+            const name = cell.face ? colorName(cell.face) : (0, i18n_js_1.t)('Unfilled', '未填写', '未入力');
             button.dataset.filled = !!cell.face;
             button.dataset.uncertain = cell.uncertain;
-            button.style.setProperty('--sticker', cell.face ? labels[cell.face][1] : 'transparent');
+            button.style.setProperty('--sticker', cell.face ? colors[cell.face][3] : 'transparent');
             button.textContent = cell.face ? name[0] : '';
-            button.setAttribute('aria-label', `${name}, row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}${index === 4 ? ', fixed center' : ''}${cell.uncertain ? ', check color' : ''}`);
+            const row = Math.floor(index / 3) + 1;
+            const col = index % 3 + 1;
+            const fixed = index === 4 ? (0, i18n_js_1.t)(', fixed center', '，固定中心块', '、固定センター') : '';
+            const uncertain = cell.uncertain ? (0, i18n_js_1.t)(', check color', '，请确认颜色', '、色を確認') : '';
+            button.setAttribute('aria-label', (0, i18n_js_1.t)(`${name}, row ${row}, column ${col}`, `${name}，第 ${row} 行第 ${col} 列`, `${name}、${row}行${col}列`) + fixed + uncertain);
         }
         renderPalette();
         renderValidation(complete, closePairs);
@@ -5657,7 +5772,7 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
         const status = find('validation');
         const uncertain = faceOrder.filter((letter) => faces[letter].some((cell) => cell.uncertain));
         validFacelets = '';
-        let message = 'Scan the faces or fill all stickers by hand.';
+        let message = (0, i18n_js_1.t)('Scan the faces or fill all stickers by hand.', '扫描各面，或手动填入所有贴纸的颜色。', '各面を読み取るか、すべてのステッカーの色を手入力してください。');
         let type = 'neutral';
         if (complete === 6) {
             const value = [...solverOrder].flatMap((letter) => faces[letter].map((cell) => cell.face)).join('');
@@ -5665,21 +5780,25 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
                 (0, solver_js_1.validateFacelets)(value);
                 validFacelets = value;
                 type = uncertain.length ? 'warning' : 'success';
-                message = uncertain.length ? `Valid cube. Review outlined stickers on ${uncertain.map((letter) => labels[letter][0].toLowerCase()).join(', ')}.` : 'Valid cube. Ready to choose a tutorial.';
+                message = uncertain.length
+                    ? (0, i18n_js_1.t)(`Valid cube. Review outlined stickers on ${colorList(uncertain)}.`, `局面有效。请检查${colorList(uncertain)}上带边框的贴纸。`, `解ける状態です。${colorList(uncertain)}で枠の付いたステッカーを確認してください。`)
+                    : (0, i18n_js_1.t)('Valid cube. Ready to choose a tutorial.', '局面有效。可以选择求解教程。', '解ける状態です。解き方を選択できます。');
             }
             catch (error) {
                 type = 'warning';
-                const check = uncertain.length ? ` Check the outlined stickers on ${uncertain.map((letter) => labels[letter][0].toLowerCase()).join(', ')}.` : ' Check the colors and face alignment.';
-                message = `${String(error.message).replace(/[.!?]+$/, '')}.${check}`;
+                const check = uncertain.length
+                    ? (0, i18n_js_1.t)(` Check the outlined stickers on ${colorList(uncertain)}.`, `请检查${colorList(uncertain)}上带边框的贴纸。`, `${colorList(uncertain)}で枠の付いたステッカーを確認してください。`)
+                    : (0, i18n_js_1.t)(' Check the colors and face alignment.', '请检查贴纸颜色和各面的方向。', '色と面の向きを確認してください。');
+                message = (0, solve_locales_js_1.localizeSolverError)(error.message) + check;
             }
         }
         else if (uncertain.length) {
             type = 'warning';
-            message = 'Review outlined stickers as other face centers are scanned.';
+            message = (0, i18n_js_1.t)('Review outlined stickers as other face centers are scanned.', '扫描其他面的中心块时，请检查已有边框的贴纸。', '残りの面を読み取りながら、枠の付いたステッカーを確認してください。');
         }
         if (closePairs.length) {
-            const [first, second] = closePairs[0].map((letter) => labels[letter][0].toLowerCase());
-            message += ` The ${first} and ${second} centers look similar. Try rescanning them in even light.`;
+            const [first, second] = closePairs[0].map(lowerColor);
+            message += (0, i18n_js_1.t)(` The ${first} and ${second} centers look similar. Try rescanning them in even light.`, `${first}和${second}中心块看起来相近。请在光照均匀处重新扫描。`, `${first}と${second}のセンターの色が似ています。光が均一に当たる場所で読み取り直してください。`);
             type = 'warning';
         }
         if (status.textContent !== message)
@@ -5703,7 +5822,7 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
     function setCameraUi(state) {
         find('camera-state').textContent = state;
         find('camera-state').dataset.live = Boolean(stream);
-        find('camera-toggle').querySelector('span').textContent = started || stream ? 'Stop camera' : 'Start camera';
+        find('camera-toggle').querySelector('span').textContent = started || stream ? (0, i18n_js_1.t)('Stop camera', '关闭摄像头', 'カメラを停止') : (0, i18n_js_1.t)('Start camera', '启动摄像头', 'カメラを起動');
         find('capture').disabled = !stream;
         find('placeholder').hidden = Boolean(stream);
         frame.hidden = !stream;
@@ -5718,18 +5837,18 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
         stream = null;
         video.srcObject = null;
         armScanner();
-        setCameraUi('Camera off');
+        setCameraUi((0, i18n_js_1.t)('Camera off', '摄像头已关闭', 'カメラ停止中'));
         updateCameraMessage('');
     }
     async function startCamera() {
         if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-            updateCameraMessage('Camera access needs a secure page such as this site on HTTPS or a localhost preview. Enter colors by hand here.', true);
+            updateCameraMessage((0, i18n_js_1.t)('Camera access needs a secure page such as this site on HTTPS or a localhost preview. Enter colors by hand here.', '摄像头需要 HTTPS 页面或 localhost 预览等安全环境。当前可手动输入颜色。', 'カメラには HTTPS や localhost プレビューなどの安全なページが必要です。ここでは色を手入力してください。'), true);
             return;
         }
         const request = ++revision;
         started = true;
-        setCameraUi('Starting camera');
-        updateCameraMessage('Allow camera access when your browser asks.');
+        setCameraUi((0, i18n_js_1.t)('Starting camera', '正在启动摄像头', 'カメラを起動中'));
+        updateCameraMessage((0, i18n_js_1.t)('Allow camera access when your browser asks.', '浏览器提示时，请允许访问摄像头。', 'ブラウザーに求められたら、カメラへのアクセスを許可してください。'));
         try {
             const opened = await navigator.mediaDevices.getUserMedia({
                 audio: false,
@@ -5747,15 +5866,15 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
                     if (revision !== request)
                         return;
                     pause();
-                    updateCameraMessage('Camera access ended. Restart the camera or continue manually.', true);
+                    updateCameraMessage((0, i18n_js_1.t)('Camera access ended. Restart the camera or continue manually.', '摄像头访问已结束。请重启摄像头或继续手动输入。', 'カメラへのアクセスが終了しました。再起動するか手入力を続けてください。'), true);
                 });
             }
             await video.play();
             if (revision !== request)
                 return;
             started = false;
-            setCameraUi('Camera live');
-            updateCameraMessage('Center the nine stickers in the frame.');
+            setCameraUi((0, i18n_js_1.t)('Camera live', '摄像头运行中', 'カメラ動作中'));
+            updateCameraMessage((0, i18n_js_1.t)('Center the nine stickers in the frame.', '将九张贴纸对准取景框。', '9枚のステッカーをガイドに合わせてください。'));
             armScanner();
             tick(request);
         }
@@ -5783,15 +5902,17 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
     }
     function capture(samples, state = trackCameraFrame(samples, face, measuredCenters(faces), calibration)) {
         if (state.reason === 'align' || state.reason === 'dark') {
-            updateCameraMessage('The frame is too dark or still loading. Move into even light and try again.', true);
+            updateCameraMessage((0, i18n_js_1.t)('The frame is too dark or still loading. Move into even light and try again.', '画面太暗或仍在加载。请移到光照均匀处重试。', '映像が暗いか、まだ準備中です。光が均一に当たる場所で再試行してください。'), true);
             return;
         }
         if (state.reason === 'glare') {
-            updateCameraMessage('The sticker areas have uneven light or cross the grid lines. Realign the cube and try again.', true);
+            updateCameraMessage((0, i18n_js_1.t)('The sticker areas have uneven light or cross the grid lines. Realign the cube and try again.', '贴纸光照不均或没有对准网格。请重新对齐魔方后重试。', '光の当たり方にむらがあるか、ステッカーがガイドからずれています。合わせ直して再試行してください。'), true);
             return;
         }
         if (state.reason === 'wrong') {
-            updateCameraMessage(`Center looks ${labels[state.detected][0].toLowerCase()}. Show the ${labels[face][0].toLowerCase()} face and try again.`, true);
+            const seen = lowerColor(state.detected);
+            const expected = lowerColor(face);
+            updateCameraMessage((0, i18n_js_1.t)(`Center looks ${seen}. Show the ${expected} face and try again.`, `检测到中心块像是${seen}。请对准${expected}面后重试。`, `${seen}のセンターに見えます。${expected}の面を向け直してください。`), true);
             return;
         }
         const current = face;
@@ -5804,9 +5925,9 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
             selectFace(next);
         else
             render();
-        const label = labels[current][0];
-        const message = unverified ? `${label} face captured manually. Check its center color before continuing.`
-            : next ? `${label} face captured.` : 'All six faces captured. Review the sticker colors.';
+        const label = colorName(current);
+        const message = unverified ? (0, i18n_js_1.t)(`${label} face captured manually. Check its center color before continuing.`, `已手动拍摄${label}面。继续前请确认中心块颜色。`, `${label}の面を手動で撮影しました。続ける前にセンターの色を確認してください。`)
+            : next ? (0, i18n_js_1.t)(`${label} face captured.`, `已拍摄${label}面。`, `${label}の面を撮影しました。`) : (0, i18n_js_1.t)('All six faces captured. Review the sticker colors.', '六个面都已拍摄。请检查贴纸颜色。', '6面すべてを撮影しました。ステッカーの色を確認してください。');
         if (!next)
             pause();
         updateCameraMessage(message, unverified);
@@ -5830,18 +5951,18 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
             const state = trackCameraFrame(samples, face, measuredCenters(faces), calibration);
             calibration = state.reason ? undefined : state;
             const messages = {
-                align: 'Align the stickers',
-                dark: 'Move into better light',
-                glare: 'Realign the cube or reduce glare',
-                unclear: 'Center color unclear. Adjust the light.',
-                wrong: `Show the ${labels[face][0].toLowerCase()} face`,
+                align: (0, i18n_js_1.t)('Align the stickers', '对齐贴纸', 'ステッカーを合わせる'),
+                dark: (0, i18n_js_1.t)('Move into better light', '移到光线更好的地方', '明るい場所に移動'),
+                glare: (0, i18n_js_1.t)('Realign the cube or reduce glare', '重新对齐魔方或减少反光', 'キューブの位置や反射を調整'),
+                unclear: (0, i18n_js_1.t)('Center color unclear. Adjust the light.', '中心块颜色不清。请调整光照。', 'センターの色が不明です。照明を調整してください。'),
+                wrong: (0, i18n_js_1.t)(`Show the ${lowerColor(face)} face`, `对准${faceName(face)}`, `${faceName(face)}を向けてください`),
             };
             if (state.reason)
                 frameStatus(messages[state.reason]);
             else if (state.ready)
                 capture(samples, state);
             else
-                frameStatus(`Hold steady · ${state.count} / ${calibrationFrames}`, true);
+                frameStatus((0, i18n_js_1.t)(`Hold steady · ${state.count} / ${calibrationFrames}`, `保持稳定 · ${state.count} / ${calibrationFrames}`, `そのまま固定 · ${state.count} / ${calibrationFrames}`), true);
         }
         if (revision === request && stream)
             timer = setTimeout(() => tick(request), 125);
@@ -5859,6 +5980,44 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
         pause();
         faces = newFaces();
         selectFace('F');
+    }
+    function snapshot() {
+        return { face, paint, faces: structuredClone(faces) };
+    }
+    function restore(saved) {
+        if (!faceOrder.includes(saved?.face) || !faceOrder.includes(saved.paint))
+            return false;
+        const restored = newFaces();
+        for (const letter of faceOrder) {
+            const entries = saved.faces?.[letter];
+            if (!Array.isArray(entries) || entries.length !== 9)
+                return false;
+            for (const [index, cell] of entries.entries()) {
+                if (!cell || (cell.face !== null && !faceOrder.includes(cell.face)))
+                    return false;
+                if (index === 4 && (cell.fixed !== true || cell.face !== letter))
+                    return false;
+                if (cell.fixed && cell.face === null)
+                    return false;
+                if (cell.rgb !== null && (!Array.isArray(cell.rgb) || cell.rgb.length !== 3 ||
+                    !cell.rgb.every((channel) => Number.isFinite(channel) && channel >= 0 && channel <= 765)))
+                    return false;
+                restored[letter][index] = {
+                    face: cell.face,
+                    rgb: cell.rgb?.slice() || null,
+                    fixed: cell.fixed === true,
+                    uncertain: Boolean(cell.uncertain),
+                    unverified: Boolean(cell.unverified),
+                    spread: Number.isFinite(cell.spread) ? cell.spread : 0,
+                };
+            }
+        }
+        pause();
+        faces = restored;
+        face = saved.face;
+        paint = saved.paint;
+        render();
+        return true;
     }
     find('camera-toggle').addEventListener('click', () => started || stream ? pause() : startCamera());
     find('capture').addEventListener('click', () => capture(readFrame()));
@@ -5879,7 +6038,195 @@ function mountScanner(container, { onSolve = () => { }, onStatus = () => { } } =
     });
     globalThis.addEventListener?.('pagehide', pause);
     render();
-    return { pause, reset, setFacelets, destroy() { pause(); globalThis.removeEventListener?.('pagehide', pause); container.replaceChildren(); } };
+    return { pause, reset, setFacelets, snapshot, restore, destroy() { pause(); globalThis.removeEventListener?.('pagehide', pause); container.replaceChildren(); } };
+}
+
+},
+"./i18n.js": function (require, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.localeNames = void 0;
+exports.resolveLocale = resolveLocale;
+exports.getLocale = getLocale;
+exports.t = t;
+exports.switchLocale = switchLocale;
+exports.localeNames = Object.freeze({ en: 'English', 'zh-CN': '简体中文', ja: '日本語' });
+const storageKey = 'cube-club:locale';
+function supported(value) {
+    if (typeof value !== 'string')
+        return undefined;
+    const language = value.toLowerCase().split(/[-_]/)[0];
+    if (language === 'zh')
+        return 'zh-CN';
+    return Object.hasOwn(exports.localeNames, language) ? language : undefined;
+}
+function resolveLocale({ requested, saved, languages = [] } = {}) {
+    return supported(requested) || supported(saved) || languages.map(supported).find(Boolean) || 'en';
+}
+function readLocale() {
+    let saved;
+    try {
+        saved = globalThis.localStorage?.getItem(storageKey);
+    }
+    catch { /* Optional browser storage. */ }
+    return resolveLocale({
+        requested: new URLSearchParams(globalThis.location?.search).get('lang'),
+        saved,
+        languages: globalThis.navigator?.languages ?? [],
+    });
+}
+const locale = readLocale();
+function getLocale() { return locale; }
+function t(en, zh, ja) {
+    if (locale === 'zh-CN')
+        return zh ?? en;
+    if (locale === 'ja')
+        return ja ?? en;
+    return en;
+}
+function switchLocale(next, hash = window.location.hash) {
+    if (!Object.hasOwn(exports.localeNames, next) || next === locale)
+        return;
+    try {
+        localStorage.setItem(storageKey, next);
+    }
+    catch { /* The URL also records the choice. */ }
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', next);
+    url.hash = hash;
+    window.location.replace(url.href);
+}
+
+},
+"./solve-locales.js": function (require, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.localizeStage = localizeStage;
+exports.localizeSolverError = localizeSolverError;
+const i18n_js_1 = require("./i18n.js");
+const stages = {
+    daisy: [
+        ['拼出小雏菊', '把带有 D 面中心色的四个棱块移到顶面，让这些贴纸像花瓣一样围住 U 面中心块。', '四张 D 面颜色的棱块贴纸围住了 U 面中心块。'],
+        ['デイジーを作る', 'D 面のセンターと同じ色を持つ4つのエッジを上面に移します。その色のステッカーを U 面センターの周りに花びらのように並べます。', 'D 面の色のエッジステッカーが4枚、U 面センターを囲んでいます。'],
+    ],
+    'white-cross': [
+        ['对齐花瓣并转到底面', '让花瓣的侧面颜色对齐相同颜色的中心块，把该侧面转动 180°，将这条棱送到底面。', '底面十字的四条棱都与各自的侧面中心块对齐。'],
+        ['花びらをそろえて底面へ移す', '花びらの側面の色を同じ色のセンターにそろえ、その面を180°回してエッジを底面に移します。', '底面のクロスが4つの側面センターの色とそろっています。'],
+    ],
+    'white-corners': [
+        ['插入底层角块', '把每个带有底面颜色的角块移到其余两种颜色所对应的槽位正上方，再使用与角块朝向匹配的转动序列。', '底面和侧面的最下排都已复原。'],
+        ['底面のコーナーを入れる', '底面の色を持つコーナーを、残り2色のセンターに挟まれたスロットの真上に移し、向きに合った手順を使います。', '底面と4つの側面の最下段がそろっています。'],
+    ],
+    'middle-layer': [
+        ['插入中层棱块', '找到不带顶面或底面颜色的棱块，对齐它的侧面贴纸，然后插入左边或右边的中层槽位。', '四个侧面的下两排都与各自的中心块颜色相同。'],
+        ['中段のエッジを入れる', '上面と底面の色を持たないエッジを選びます。側面の色をセンターにそろえ、左か右の中段スロットに入れます。', '4つの側面で下2段がそれぞれのセンターの色とそろっています。'],
+    ],
+    'cfop-cross': [
+        ['直接在底面拼十字', '同时追踪四个带有底面颜色的棱块。这个序列只调整它们的位置和朝向，可以跳过小雏菊。', '底面十字的每条棱都与对应的侧面中心块对齐。'],
+        ['底面で直接クロスを作る', '底面の色を持つ4つのエッジをまとめて追います。この手順で位置と向きをそろえられるので、デイジーを経由する必要はありません。', '底面の各エッジが対応する側面のセンターとそろっています。'],
+    ],
+    f2l: [
+        ['插入{slot}棱角对', '追踪带有 D 面中心色的角块和与它匹配的中层棱块。这个序列让两块配对并插入同一个槽位，同时保留十字和已经完成的槽位。', '角块和中层棱块的颜色都与槽位两侧的中心块匹配。'],
+        ['{slot}のペアを入れる', 'D 面の色を持つコーナーと、それに対応する中段のエッジを追います。クロスと完成済みのスロットを保ちながら、2つのピースを組にして同じスロットに入れます。', 'コーナーと中段のエッジがスロット両側のセンターの色とそろっています。'],
+    ],
+    'yellow-cross': [
+        ['拼出顶面十字', '观察带有顶面颜色的棱块形成的是一字形、L 形还是单点。转动序列已按当前固定的正面调整。', '四个顶层棱块与 U 面中心块同色的贴纸都朝上。'],
+        ['上面のクロスを作る', '上面色のエッジが直線・L 字・点のどの形を作っているかを見分けます。手順は、今の正面を固定したまま実行できるように調整済みです。', '4つの上段エッジで、U 面のセンターと同じ色が上を向いています。'],
+    ],
+    'yellow-face': [
+        ['完成整个顶面', '数一数顶面颜色朝上的角块。从合适的方位使用 Sune 公式，直到四个角的顶面颜色都朝上。', '朝上的九张贴纸都与 U 面中心块同色。'],
+        ['上面の色をそろえる', '上面色が上を向いているコーナーの数を確認します。合った向きから Sune を使い、4つのコーナーで上面色を上向きにします。', '上向きの9枚すべてが U 面センターの色と一致しています。'],
+    ],
+    'yellow-corners': [
+        ['调整顶层角块位置', '观察顶排左右两端的角块贴纸是否同色，据此找出需要交换的角块。', '每个侧面的顶排两端都与该侧面的中心块同色。'],
+        ['上段のコーナーを並べ替える', '側面の上段で左右のコーナーステッカーが同じ色かを見て、入れ替えるコーナーを特定します。', '各側面の上段両端で、コーナーステッカーがセンターと同じ色になっています。'],
+    ],
+    'yellow-edges': [
+        ['调整最后的棱块', '循环交换余下的棱块，尽量保留已对齐的顶层棱块。', '六个面的贴纸都分别是同一种颜色。'],
+        ['最後のエッジを並べ替える', '残りのエッジを巡回させます。すでにそろった上段エッジは、可能ならその位置に残します。', '6つの面がそれぞれ1色にそろっています。'],
+    ],
+    'cfop-oll-edges': [
+        ['OLL 棱块定向', '只看顶面中心块周围的四张棱块贴纸。这组动作会让四个棱块的顶面颜色都朝上。', '四个顶层棱块与 U 面中心块同色的贴纸都朝上。'],
+        ['OLL エッジの向き', '上面センターの周りにある4つのエッジだけを見ます。この手順で、それぞれの上面色を上向きにします。', '4つの上段エッジで、U 面センターと同じ色が上を向いています。'],
+    ],
+    'cfop-oll-corners': [
+        ['OLL 角块定向', '对比朝上的角块贴纸和侧面的角块贴纸。这个序列与当前图案对应，并会保留顶面十字。', '朝上的九张贴纸都与 U 面中心块同色。'],
+        ['OLL コーナーの向き', '上を向いているコーナーステッカーと側面を向いているものを比べます。この形に合った手順で、上面のクロスを維持しながら向きをそろえます。', '上向きの9枚すべてが U 面センターの色と一致しています。'],
+    ],
+    'cfop-pll-corners': [
+        ['PLL 角块换位', '比较四个侧面顶排的两个角块。根据它们的相对位置，交换相邻角、交换对角，或只转动顶面对齐。', '每个侧面的顶排两端都与该侧面的中心块同色。'],
+        ['PLL コーナーの位置', '各側面の上段両端のコーナーを比べます。相対位置から、隣り合うコーナーを交換するか、対角を交換するか、上面を回すだけでよいかを判断します。', '各側面の上段両端で、コーナーステッカーがセンターと同じ色になっています。'],
+    ],
+    'cfop-pll-edges': [
+        ['PLL 棱块换位', '找到已对齐的侧面，据此识别三个棱块的循环方向。没有对齐的侧面时，四个棱块会在相对的两对（H）或相邻的两对（Z）之间交换。', '六个面的贴纸都分别是同一种颜色。'],
+        ['PLL エッジの位置', '色のそろった側面から3つのエッジを巡回させる方向を判別します。そろった側面がない場合は、向かい合うペアの交換（H）か、隣り合うペアの交換（Z）です。', '6つの面がそれぞれ1色にそろっています。'],
+    ],
+    optimal: [
+        ['已证实的最短序列', '搜索已排除半转度量下所有更短的序列。一次 90° 或 180° 转动都算一步。', '六个面的贴纸应各是同一种颜色。'],
+        ['最短と確認できた手順', '半回転距離で、この手順より短いものは存在しないと確認しました。90°でも180°でも、1回の回転を1手と数えます。', '6つの面がそれぞれ1色にそろっていることを確認します。'],
+    ],
+    fallback: [
+        ['两阶段解法', '两阶段搜索找到了这个解法。精确搜索达到了时间或工作量上限，尚未证实最短步数。', '六个面的贴纸应各是同一种颜色。'],
+        ['二段階法で見つかった手順', '二段階探索でこの手順が見つかりました。厳密探索は最短性を証明する前に時間または手数の上限に達しました。', '6つの面がそれぞれ1色にそろっていることを確認します。'],
+    ],
+};
+const slotNames = [
+    ['右前', '右手前'], ['右后', '右奥'], ['左后', '左奥'], ['左前', '左手前'],
+];
+const caseNames = {
+    Line: ['一字形', '直線'],
+    'L shape': ['L 形', 'L 字'],
+    Dot: ['单点', '点'],
+    Sune: ['Sune（小鱼）', 'Sune'],
+    'Anti-Sune': ['反小鱼', 'Anti-Sune'],
+    'H pattern': ['H 形', 'H パターン'],
+    'Pi pattern': ['Pi 形', 'Pi パターン'],
+    'T pattern': ['T 形', 'T パターン'],
+    'Bow tie': ['领结形', '蝶ネクタイ型'],
+    Headlights: ['车灯形', 'ヘッドライト'],
+    'Top alignment': ['顶面对齐', '上面の位置合わせ'],
+};
+function localizeStage(stage, optimal) {
+    const [id, frame] = stage.id.startsWith('f2l-') ? ['f2l', Number(stage.id.slice(4))] : [stage.id, null];
+    const texts = stages[id === 'shortest' ? (optimal ? 'optimal' : 'fallback') : id];
+    if (!texts)
+        return stage;
+    const localized = (0, i18n_js_1.t)(null, ...texts);
+    if (!localized)
+        return stage;
+    let [title, description, check] = localized;
+    if (frame !== null)
+        title = title.replace('{slot}', (0, i18n_js_1.t)('', ...slotNames[frame]));
+    const label = stage.title.split(' · ')[1];
+    if (label)
+        title += ' · ' + (caseNames[label] ? (0, i18n_js_1.t)(label, ...caseNames[label]) : (0, i18n_js_1.t)(label, label.replace(' perm', ' 换位'), label.replace(' perm', ' パーム')));
+    return { ...stage, title, description, check };
+}
+const errors = {
+    'Enter all 54 stickers before solving.': ['求解前请填完全部 54 张贴纸。', '解き始める前に54枚すべてのステッカーを入力してください。'],
+    'Each center color needs exactly nine stickers. Review the scanned colors.': ['每种中心块颜色应恰好有 9 张贴纸。请检查扫描颜色。', '各センター色のステッカーは9枚ずつ必要です。読み取った色を見直してください。'],
+    'Each face needs a distinct center. Review the center colors and scan order.': ['六个面的中心块颜色必须各不相同。请检查中心块颜色和扫描顺序。', '6面のセンター色はそれぞれ異なる必要があります。センターの色と読み取り順を見直してください。'],
+    'A corner has a color combination the cube cannot have. Check the face orientation and corner colors.': ['有一个角块的颜色组合不可能出现在这个魔方上。请检查各面方向和角块颜色。', 'キューブに存在しない3色の組み合わせのコーナーがあります。面の向きとコーナーの色を確認してください。'],
+    'An edge has a color combination the cube cannot have. Check the face orientation and edge colors.': ['有一个棱块的颜色组合不可能出现在这个魔方上。请检查各面方向和棱块颜色。', 'キューブに存在しない2色の組み合わせのエッジがあります。面の向きとエッジの色を確認してください。'],
+    'Some pieces appear twice. Check the face orientation and review the sticker colors.': ['出现了重复的块。请检查各面方向和贴纸颜色。', '同じピースが複数あります。面の向きとステッカーの色を確認してください。'],
+    'The corner twists or edge flips cannot result from face turns. Check the scan or look for a twisted or flipped piece.': ['角块或棱块的朝向无法通过转动各面形成。请检查扫描结果，或查看是否有角块被扭转、棱块被翻转。', 'コーナーやエッジが通常の面回転では作れない向きになっています。読み取り結果か、ねじれたコーナーや裏返ったエッジがないかを確認してください。'],
+    'The position of the pieces cannot result from face turns. Check the scan or look for swapped pieces.': ['这些块的位置无法通过转动各面形成。请检查扫描结果，或查看是否有块被互换。', '通常の面回転では作れないピースの配置です。読み取り結果か、入れ替わったピースがないかを確認してください。'],
+    'The two-phase solver could not finish this cube. Review the scanned faces and try again.': ['两阶段求解器未能解出此局面。请检查扫描的各面后重试。', '二段階ソルバーで解けませんでした。読み取った面を見直して再試行してください。'],
+    'Choose Beginner or CFOP.': ['请选择入门法或 CFOP。', '入門法か CFOP を選んでください。'],
+    'Could not find the required side alignment.': ['未能找到所需的侧面对齐位置。', '必要な側面の位置合わせが見つかりませんでした。'],
+    'Could not line up the top layer.': ['未能对齐顶层。', '上段をそろえられませんでした。'],
+    'Could not plan the four cross edges.': ['未能规划十字的四个棱块。', 'クロスの4つのエッジをそろえる手順が見つかりませんでした。'],
+    'Could not pair and insert the next corner and edge.': ['未能配对并插入下一个角块和棱块。', '次のコーナーとエッジを組にして入れられませんでした。'],
+    'The first two layers could not be completed.': ['未能完成前两层。', '最初の2層を完成できませんでした。'],
+    'The top layer could not be completed.': ['未能完成顶层。', '上段を完成できませんでした。'],
+    'The move guide could not be built.': ['未能生成步骤导引。', '手順ガイドを作成できませんでした。'],
+};
+function localizeSolverError(message) {
+    const error = String(message || 'The move guide could not be built.');
+    const translated = errors[error];
+    if (translated)
+        return (0, i18n_js_1.t)(error, ...translated);
+    return (0, i18n_js_1.t)(error, '未能生成步骤导引。请检查魔方状态并重试。', '手順ガイドを作成できませんでした。キューブの状態を確認して再試行してください。');
 }
 
 },
@@ -5890,8 +6237,13 @@ exports.mountSolution = mountSolution;
 const cube_js_1 = require("./cube.js");
 const solver_js_1 = require("./solver.js");
 const solver_worker_js_1 = require("./solver-worker.js");
+const i18n_js_1 = require("./i18n.js");
+const solve_locales_js_1 = require("./solve-locales.js");
 const centerColors = { U: 'yellow', R: 'orange', F: 'green', D: 'white', L: 'red', B: 'blue' };
-const faceNames = { U: 'top', R: 'right', F: 'front', D: 'bottom', L: 'left', B: 'back' };
+const faceNames = {
+    U: ['top', '顶面', '上面'], R: ['right', '右面', '右面'], F: ['front', '正面', '正面'],
+    D: ['bottom', '底面', '底面'], L: ['left', '左面', '左面'], B: ['back', '背面', '背面'],
+};
 const byId = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 function makeWorker() {
@@ -5908,8 +6260,11 @@ function makeWorker() {
     }
 }
 function describeMove(move) {
-    const direction = move.endsWith('2') ? '180° in either direction' : move.endsWith("'") ? '90° counterclockwise' : '90° clockwise';
-    return `Turn the ${faceNames[move[0]]} face ${direction}.`;
+    const face = (0, i18n_js_1.t)(...faceNames[move[0]]);
+    const direction = move.endsWith('2') ? (0, i18n_js_1.t)('180° in either direction', '转动 180°（方向不限）', 'どちらかに180°')
+        : move.endsWith("'") ? (0, i18n_js_1.t)('90° counterclockwise', '逆时针转动 90°', '反時計回りに90°')
+            : (0, i18n_js_1.t)('90° clockwise', '顺时针转动 90°', '時計回りに90°');
+    return (0, i18n_js_1.t)(`Turn the ${face} face ${direction}.`, `将${face}${direction}。`, `${face}を${direction}回します。`);
 }
 function mountSolution() {
     const cube = new cube_js_1.Cube(byId('solution-canvas'));
@@ -5968,13 +6323,16 @@ function mountSolution() {
             return;
         const finished = position === plan.moves.length;
         const stage = stages[activeStage];
-        byId('solution-stage-label').textContent = finished ? 'SOLVED' : position === 0 ? 'STARTING STATE' : `AFTER MOVE ${position}`;
-        byId('solution-move-count').textContent = `${position} / ${plan.moves.length} moves`;
+        byId('solution-stage-label').textContent = finished ? (0, i18n_js_1.t)('SOLVED', '已复原', '完成')
+            : position === 0 ? (0, i18n_js_1.t)('STARTING STATE', '初始局面', '開始時の状態')
+                : (0, i18n_js_1.t)(`AFTER MOVE ${position}`, `第 ${position} 步后`, `${position}手目の後`);
+        const progress = `${position} / ${plan.moves.length}`;
+        byId('solution-move-count').textContent = (0, i18n_js_1.t)(`${progress} moves`, `${progress} 步`, `${progress} 手`);
         byId('solution-playback').hidden = plan.moves.length === 0;
         next.disabled = finished || moving || playing;
         previous.disabled = position === 0 || moving || playing;
         play.disabled = !playing && (moving || finished || !stage || position >= stage.end);
-        play.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${playing ? 'Pause' : 'Play this stage'}</span>`;
+        play.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${playing ? (0, i18n_js_1.t)('Pause', '暂停', '一時停止') : (0, i18n_js_1.t)('Play this stage', '播放本阶段', 'この段階を再生')}</span>`;
         for (const [index, view] of stepElements.entries()) {
             const active = index === activeStage;
             const { start, end } = stages[index];
@@ -5992,16 +6350,17 @@ function mountSolution() {
                     chip.removeAttribute('aria-current');
             }
             const instruction = plan.moves[position];
-            view.instruction.textContent = start === end ? 'This checkpoint is already met.'
-                : finished ? 'All six faces are solved.'
-                    : position < end && position >= start ? describeMove(instruction) : 'Stage complete.';
+            view.instruction.textContent = start === end ? (0, i18n_js_1.t)('This checkpoint is already met.', '已达到本阶段目标。', 'この段階の目標は達成済みです。')
+                : finished ? (0, i18n_js_1.t)('All six faces are solved.', '六个面都已复原。', '6面すべてがそろいました。')
+                    : position < end && position >= start ? describeMove(instruction) : (0, i18n_js_1.t)('Stage complete.', '本阶段完成。', 'この段階が完了しました。');
         }
     }
     function showPlan(result) {
         plan = result;
         position = 0;
         let end = 0;
-        stages = plan.stages.map((stage) => {
+        stages = plan.stages.map((sourceStage) => {
+            const stage = (0, solve_locales_js_1.localizeStage)(sourceStage, result.optimal);
             const start = end;
             end += stage.moves.length;
             return { ...stage, start, end };
@@ -6009,18 +6368,20 @@ function mountSolution() {
         activeStage = stepForMove(0);
         stopPlayback();
         total.hidden = false;
-        total.textContent = `${plan.moves.length} ${plan.moves.length === 1 ? 'TURN' : 'TURNS'}`;
+        const moveTotal = plan.moves.length;
+        total.textContent = (0, i18n_js_1.t)(`${moveTotal} ${moveTotal === 1 ? 'TURN' : 'TURNS'}`, `${moveTotal} 步`, `${moveTotal} 手`);
         retry.hidden = method !== 'optimal' || result.optimal || pending?.longer;
         if (!plan.moves.length)
-            showStatus('This cube is already solved.', 'success');
+            showStatus((0, i18n_js_1.t)('This cube is already solved.', '这个魔方已经复原。', 'このキューブはすでにそろっています。'), 'success');
         else if (method === 'optimal' && result.optimal)
-            showStatus('Shortest solution verified.', 'success');
+            showStatus((0, i18n_js_1.t)('Shortest solution verified.', '已证实为最短解。', '最短解と確認できました。'), 'success');
         else if (method === 'optimal') {
-            const lower = Number.isInteger(result.lowerBound) ? ` At least ${result.lowerBound} turns are needed.` : '';
-            showStatus(`Found a ${plan.moves.length}-turn solution. The search budget ended before it could prove a shortest solution.${lower}`, 'warning');
+            const bound = result.lowerBound;
+            const lower = Number.isInteger(bound) ? (0, i18n_js_1.t)(` At least ${bound} turns are needed.`, `至少需要 ${bound} 步。`, `少なくとも${bound}手が必要です。`) : '';
+            showStatus((0, i18n_js_1.t)(`Found a ${moveTotal}-turn solution. The search budget ended before it could prove a shortest solution.`, `找到一个 ${moveTotal} 步的解法。搜索达到上限，尚未证明它是最短解。`, `${moveTotal}手の解法が見つかりました。探索が上限に達したため、最短性は未確認です。`) + lower, 'warning');
         }
         else
-            showStatus('Follow each stage in order on your physical cube. Select a stage to jump there in the 3D preview.');
+            showStatus((0, i18n_js_1.t)('Follow each stage in order on your physical cube. Select a stage to jump there in the 3D preview.', '按阶段顺序在手中的魔方上操作。点击某一阶段，可以让 3D 预览跳到那里。', '手元のキューブで各段階を順番に進めてください。段階を選ぶと3Dプレビューがその位置に移動します。'));
         stepElements = stages.map(({ title, description, check, moves, start }, index) => {
             const row = document.createElement('li');
             row.className = 'solution-step';
@@ -6036,7 +6397,9 @@ function mountSolution() {
             name.textContent = title;
             const length = document.createElement('span');
             length.className = 'solution-step-length';
-            length.textContent = moves.length ? `${moves.length} ${moves.length === 1 ? 'turn' : 'turns'}` : 'Already met';
+            length.textContent = moves.length
+                ? (0, i18n_js_1.t)(`${moves.length} ${moves.length === 1 ? 'turn' : 'turns'}`, `${moves.length} 步`, `${moves.length} 手`)
+                : (0, i18n_js_1.t)('Already met', '已达到', '達成済み');
             toggle.append(number, name, length);
             const detail = document.createElement('div');
             detail.id = `solution-stage-detail-${index}`;
@@ -6046,7 +6409,7 @@ function mountSolution() {
             detail.append(summary);
             const strip = document.createElement('div');
             strip.className = 'move-strip';
-            strip.setAttribute('aria-label', 'Stage move sequence');
+            strip.setAttribute('aria-label', (0, i18n_js_1.t)('Stage move sequence', '本阶段动作序列', 'この段階の手順'));
             const chips = moves.map((move) => {
                 const chip = document.createElement('kbd');
                 chip.textContent = move.replace("'", '′');
@@ -6084,7 +6447,7 @@ function mountSolution() {
         if (error) {
             pending = undefined;
             cancel.hidden = true;
-            showStatus(error, 'warning');
+            showStatus((0, solve_locales_js_1.localizeSolverError)(error), 'warning');
             return;
         }
         if (result) {
@@ -6095,7 +6458,8 @@ function mountSolution() {
             return;
         }
         if (Number.isInteger(progress?.lowerBound) && progress.lowerBound > 0) {
-            showStatus(`Checking shortest solutions. Ruled out sequences under ${progress.lowerBound} turns.`);
+            const bound = progress.lowerBound;
+            showStatus((0, i18n_js_1.t)(`Checking shortest solutions. Ruled out sequences under ${bound} turns.`, `正在验证最短解。已排除少于 ${bound} 步的序列。`, `最短解を確認中です。${bound}手未満の手順は除外できました。`));
         }
     }
     function fallback(job) {
@@ -6122,7 +6486,7 @@ function mountSolution() {
         stopPlayback();
         methods.forEach((button) => button.setAttribute('aria-pressed', button.dataset.method === method));
         stepList.replaceChildren();
-        byId('solution-stage-label').textContent = 'STARTING STATE';
+        byId('solution-stage-label').textContent = (0, i18n_js_1.t)('STARTING STATE', '初始局面', '開始時の状態');
         byId('solution-playback').hidden = true;
         total.hidden = true;
         retry.hidden = true;
@@ -6134,8 +6498,8 @@ function mountSolution() {
                 retry.hidden = true;
             return;
         }
-        showStatus(longer ? 'Checking for a proof. This can take a while for a deeply scrambled cube.'
-            : method === 'optimal' ? 'Searching for a short sequence and checking whether it is the shortest…' : 'Building your move guide…');
+        showStatus(longer ? (0, i18n_js_1.t)('Checking for a proof. This can take a while for a deeply scrambled cube.', '正在验证最短性。深度打乱的局面可能需要较长时间。', '最短性を確認しています。大きく崩れたキューブでは時間がかかることがあります。')
+            : method === 'optimal' ? (0, i18n_js_1.t)('Searching for a short sequence and checking whether it is the shortest…', '正在搜索步数较少的解法，并验证它是否最短…', '手数の少ない解法を探し、最短かどうかを確認しています…') : (0, i18n_js_1.t)('Building your move guide…', '正在生成操作导引…', '手順ガイドを作成中…'));
         const job = { id: ++jobId, facelets, method, longer };
         pending = job;
         try {
@@ -6215,6 +6579,7 @@ function mountSolution() {
     retry.addEventListener('click', () => selectMethod('optimal', { longer: true }));
     cancel.addEventListener('click', () => selectMethod('optimal'));
     return {
+        getMethod: () => method,
         open(state, options = {}) {
             if (facelets !== state)
                 cache.clear();
@@ -6222,7 +6587,7 @@ function mountSolution() {
             startStickers = (0, solver_js_1.faceletsToStickers)(facelets, centerColors);
             const back = byId('solution-return');
             back.href = options.returnUrl || '#scan';
-            back.innerHTML = `${icon(options.returnUrl ? 'book' : 'scan')}${options.returnUrl ? 'Back to lesson' : 'Review stickers'}`;
+            back.innerHTML = `${icon(options.returnUrl ? 'book' : 'scan')}${options.returnUrl ? (0, i18n_js_1.t)('Back to lesson', '返回课程', 'レッスンに戻る') : (0, i18n_js_1.t)('Review stickers', '检查贴纸', 'ステッカーを確認')}`;
             cube.loadStickers(startStickers, { orientation: 'yellowUp' });
             selectMethod(options.method || 'beginner');
         },
@@ -6285,6 +6650,7 @@ exports.pathToState = pathToState;
 exports.mountGraph = mountGraph;
 const cube_js_1 = require("./cube.js");
 const solver_js_1 = require("./solver.js");
+const i18n_js_1 = require("./i18n.js");
 const presets = {
     adjacent: ['R2', 'U2'],
     opposite: ['R2', 'L2'],
@@ -6294,7 +6660,7 @@ const presets = {
 function buildCubeGraph(preset = 'adjacent') {
     const generators = presets[preset];
     if (!generators)
-        throw new RangeError('Choose adjacent or opposite half-turns.');
+        throw new RangeError((0, i18n_js_1.t)('Choose adjacent or opposite half-turns.', '请选择相邻面或相对面的半圈转动。', '隣り合う面か向かい合う面の180度回転を選んでください。'));
     const nodes = [{ facelets: solver_js_1.SOLVED_FACELETS, parent: null, move: null, depth: 0 }];
     const index = new Map([[solver_js_1.SOLVED_FACELETS, 0]]);
     const edges = [];
@@ -6359,35 +6725,35 @@ function mountGraph(container, { onSolve } = {}) {
     container.innerHTML = `
     <div class="graph-layout">
       <section class="demo-card graph-card" aria-labelledby="graph-map-heading">
-        <div class="demo-header"><h2 id="graph-map-heading">State graph</h2>
-          <label class="graph-moves-label">Allowed moves
+        <div class="demo-header"><h2 id="graph-map-heading">${(0, i18n_js_1.t)('State graph', '状态图', '状態グラフ')}</h2>
+          <label class="graph-moves-label">${(0, i18n_js_1.t)('Allowed moves', '允许的转动', '使用する回転')}
             <select id="graph-generators">
-              <option value="adjacent">R2 and U2</option>
-              <option value="opposite">R2 and L2</option>
+              <option value="adjacent">${(0, i18n_js_1.t)('R2 and U2', 'R2 与 U2', 'R2 と U2')}</option>
+              <option value="opposite">${(0, i18n_js_1.t)('R2 and L2', 'R2 与 L2', 'R2 と L2')}</option>
             </select>
           </label>
         </div>
         <div class="graph-stage">
           <div class="graph-map" id="graph-map">
             <svg class="graph-edges" viewBox="0 0 100 100" aria-hidden="true"></svg>
-            <div class="graph-nodes" role="group" aria-label="Choose a target state"></div>
+            <div class="graph-nodes" role="group" aria-label="${(0, i18n_js_1.t)('Choose a target state', '选择目标状态', '目標の状態を選択')}"></div>
           </div>
         </div>
-        <p class="graph-caption"><span class="graph-legend"><i aria-hidden="true"></i> Shortest route</span><span>S = solved</span><span id="graph-stats"></span></p>
+        <p class="graph-caption"><span class="graph-legend"><i aria-hidden="true"></i> ${(0, i18n_js_1.t)('Shortest route', '最短路径', '最短経路')}</span><span>${(0, i18n_js_1.t)('S = solved', 'S = 复原状态', 'S = 完成状態')}</span><span id="graph-stats"></span></p>
       </section>
       <section class="demo-card graph-card" aria-labelledby="graph-result-heading">
-        <div class="demo-header"><h2 id="graph-result-heading">Target state</h2><span id="graph-distance" class="graph-distance" role="status"></span></div>
+        <div class="demo-header"><h2 id="graph-result-heading">${(0, i18n_js_1.t)('Target state', '目标状态', '目標の状態')}</h2><span id="graph-distance" class="graph-distance" role="status"></span></div>
         <div class="cube-stage graph-cube-stage">
-          <canvas role="img" aria-label="3D cube of the selected graph state" id="graph-cube"></canvas>
+          <canvas role="img" aria-label="${(0, i18n_js_1.t)('3D cube of the selected graph state', '所选状态的 3D 魔方', '選択した状態の3Dキューブ')}" id="graph-cube"></canvas>
         </div>
         <div class="graph-details">
-          <p class="graph-move-title">Start solved and follow this route</p>
-          <div class="move-strip" id="graph-moves" aria-label="Shortest route from solved"></div>
-          <p class="graph-note">Each point is a distinct cube state and each line is one allowed turn. Breadth-first search checks states in order of distance, so the first route to each point is a shortest one for these two moves.</p>
-          <p class="graph-note">The full solver can use all six faces, so it may find a shorter route.</p>
+          <p class="graph-move-title">${(0, i18n_js_1.t)('Start solved and follow this route', '从复原状态按此路径转动', '完成状態からこの経路をたどる')}</p>
+          <div class="move-strip" id="graph-moves" aria-label="${(0, i18n_js_1.t)('Shortest route from solved', '从复原状态出发的最短路径', '完成状態からの最短経路')}"></div>
+          <p class="graph-note">${(0, i18n_js_1.t)('Each point is a distinct cube state and each line is one allowed turn. Breadth-first search checks states in order of distance, so the first route to each point is a shortest one for these two moves.', '每个点代表一种魔方状态，每条线代表一次允许的转动。广度优先搜索按距离由近到远检查状态，因此只使用这两种转动时，第一次找到的就是到该点的最短路径。', '点はそれぞれ異なるキューブの状態を表し、線は使える回転1回を表します。幅優先探索は近い状態から調べるため、各点に初めて到達した経路が、この2種類の回転での最短経路です。')}</p>
+          <p class="graph-note">${(0, i18n_js_1.t)('The full solver can use all six faces, so it may find a shorter route.', '完整求解器可以转动全部六个面，有时能找到更短的路径。', '全6面を回せるソルバーでは、さらに短い経路が見つかることがあります。')}</p>
           <div class="graph-actions">
-            <button type="button" class="button button-primary" id="graph-play-route">Play route</button>
-            <button type="button" class="button button-secondary" id="graph-open-solver">Solve with all face turns</button>
+            <button type="button" class="button button-primary" id="graph-play-route">${(0, i18n_js_1.t)('Play route', '播放路径', '経路を再生')}</button>
+            <button type="button" class="button button-secondary" id="graph-open-solver">${(0, i18n_js_1.t)('Solve with all face turns', '用全部面转动求解', '全6面の回転で解く')}</button>
           </div>
         </div>
       </section>
@@ -6424,11 +6790,11 @@ function mountGraph(container, { onSolve } = {}) {
         route = path.map(({ move }) => move);
         cube.reset(route, { orientation: 'yellowUp' });
         play.disabled = !route.length;
-        find('graph-distance').textContent = depth === 1 ? '1 turn away' : `${depth} turns away`;
+        find('graph-distance').textContent = (0, i18n_js_1.t)(depth === 1 ? '1 turn away' : `${depth} turns away`, `相距 ${depth} 步`, `距離 ${depth} 手`);
         const strip = find('graph-moves');
         strip.replaceChildren(...moveChips(route));
         if (!route.length)
-            strip.textContent = 'Already solved.';
+            strip.textContent = (0, i18n_js_1.t)('Already solved.', '已复原。', '完成しています。');
     }
     function draw() {
         graph = buildCubeGraph(select.value);
@@ -6448,14 +6814,14 @@ function mountGraph(container, { onSolve } = {}) {
             button.type = 'button';
             button.className = 'graph-node';
             button.textContent = id === 0 ? 'S' : String(id);
-            button.setAttribute('aria-label', id === 0 ? 'Solved state' : `State ${id}, ${depth} ${depth === 1 ? 'turn' : 'turns'} from solved`);
+            button.setAttribute('aria-label', id === 0 ? (0, i18n_js_1.t)('Solved state', '复原状态', '完成状態') : (0, i18n_js_1.t)(`State ${id}, ${depth} ${depth === 1 ? 'turn' : 'turns'} from solved`, `状态 ${id}，距复原状态 ${depth} 步`, `状態 ${id}、完成状態から ${depth} 手`));
             button.style.setProperty('--x', `${x}%`);
             button.style.setProperty('--y', `${y}%`);
             button.addEventListener('click', () => choose(id));
             return { button, id };
         });
         nodeGroup.replaceChildren(...nodes.map(({ button }) => button));
-        find('graph-stats').textContent = `${graph.nodes.length} states · Max distance ${graph.maxDistance}`;
+        find('graph-stats').textContent = (0, i18n_js_1.t)(`${graph.nodes.length} states · Max distance ${graph.maxDistance}`, `${graph.nodes.length} 种状态 · 最大距离 ${graph.maxDistance} 步`, `${graph.nodes.length} 状態 · 最大距離 ${graph.maxDistance} 手`);
         choose(graph.nodes.length - 1);
     }
     play.addEventListener('click', async () => {
@@ -6487,6 +6853,7 @@ exports.mountCatalog = mountCatalog;
 const cube_js_1 = require("./cube.js");
 const solver_js_1 = require("./solver.js");
 const catalog_data_js_1 = require("./catalog-data.js");
+const i18n_js_1 = require("./i18n.js");
 // The diagram looks down on U, with the front row at the bottom and the back row reversed.
 const diagramIndices = [
     null, 47, 46, 45, null,
@@ -6496,25 +6863,77 @@ const diagramIndices = [
     null, 18, 19, 20, null,
 ];
 const patternOptions = {
-    oll: [['dot', 'Dot · 0 yellow edges'], ['angle', 'L · 2 adjacent edges'], ['line', 'Line · 2 opposite edges'], ['cross', 'Cross · 4 yellow edges']],
-    pll: [['headlights', 'Matching corner pairs'], ['no-headlights', 'No matching corner pairs'], ['bar', 'At least one full bar'], ['no-bar', 'No full bar']],
+    oll: [
+        ['dot', (0, i18n_js_1.t)('Dot · 0 yellow edges', '点形 · 0 个黄色棱块朝上', 'ドット · 黄色が上のエッジは0個')],
+        ['angle', (0, i18n_js_1.t)('L · 2 adjacent edges', 'L 字形 · 两个相邻棱块朝上', 'L字 · 隣り合う2個のエッジが上向き')],
+        ['line', (0, i18n_js_1.t)('Line · 2 opposite edges', '一字形 · 两个相对棱块朝上', '直線 · 向かい合う2個のエッジが上向き')],
+        ['cross', (0, i18n_js_1.t)('Cross · 4 yellow edges', '十字形 · 4 个黄色棱块朝上', '十字 · 黄色が上のエッジは4個')],
+    ],
+    pll: [
+        ['headlights', (0, i18n_js_1.t)('Matching corner pairs', '至少一侧两角同色', '同色コーナーのペアあり')],
+        ['no-headlights', (0, i18n_js_1.t)('No matching corner pairs', '无同色角块对', '同色コーナーのペアなし')],
+        ['bar', (0, i18n_js_1.t)('At least one full bar', '至少一侧顶排三块同色', '同色3個の列あり')],
+        ['no-bar', (0, i18n_js_1.t)('No full bar', '无同色三连', '同色3個の列なし')],
+    ],
 };
 const study = {
     oll: {
-        tip: 'Hold yellow up and green in front. The diagram shows every yellow sticker in the last layer.',
-        finish: 'Yellow face oriented. The first two layers are intact.',
-        search: 'Try 27 or Sune',
+        tip: (0, i18n_js_1.t)('Hold yellow up and green in front. The diagram shows every yellow sticker in the last layer.', '黄色朝上，绿色朝前。图中标出了末层的所有黄色贴纸。', '黄色を上、緑を手前に持ちます。図には最上段の黄色ステッカーをすべて示しています。'),
+        finish: (0, i18n_js_1.t)('Yellow face oriented. The first two layers are intact.', '黄色顶面已完成，前两层仍保持复原。', '黄色の面がそろい、下2段もそろったままです。'),
+        search: (0, i18n_js_1.t)('Try 27 or Sune', '例如 27 或小鱼', '27 またはスーンを入力'),
     },
     pll: {
-        tip: 'Hold yellow up and green in front. The colored strips show the side stickers around the last layer.',
-        finish: 'Cube solved.',
-        search: 'Try T or Ua',
+        tip: (0, i18n_js_1.t)('Hold yellow up and green in front. The colored strips show the side stickers around the last layer.', '黄色朝上，绿色朝前。彩色条纹表示末层四周的侧面贴纸。', '黄色を上、緑を手前に持ちます。外周の色帯は最上段の側面ステッカーです。'),
+        finish: (0, i18n_js_1.t)('Cube solved.', '魔方已复原。', 'キューブが完成しました。'),
+        search: (0, i18n_js_1.t)('Try T or Ua', '例如 T 或 Ua', 'T または Ua を入力'),
     },
+};
+const groupLabels = {
+    Dot: ['点形', 'ドット'],
+    Square: ['方块形', '四角'],
+    'Lightning bolt': ['闪电形', '稲妻'],
+    Fish: ['鱼形', '魚形'],
+    'Knight move': ['马步形', 'ナイトムーブ'],
+    'Top cross': ['顶面十字', '十字'],
+    'Edges only': ['仅棱块', 'エッジのみ'],
+    'Awkward shape': ['不规则形', '不定形'],
+    'P shape': ['P 字形', 'P字'],
+    'T shape': ['T 字形', 'T字'],
+    'C shape': ['C 字形', 'C字'],
+    'W shape': ['W 字形', 'W字'],
+    'L shape': ['L 字形', 'L字'],
+    Line: ['一字形', '直線'],
+    'Corners only': ['仅角块', 'コーナーのみ'],
+    'Adjacent corner swaps': ['相邻角块互换', '隣り合うコーナーの交換'],
+    'Diagonal corner swaps': ['对角角块互换', '対角のコーナーの交換'],
+    'G permutations': ['G 型置换', 'Gパーム'],
+};
+const aliasLabels = {
+    H: ['H 型', 'H型'],
+    Pi: ['π 型', 'パイ'],
+    Headlights: ['车灯', 'ヘッドライト'],
+    Chameleon: ['变色龙', 'カメレオン'],
+    'Bow tie': ['领结', '蝶ネクタイ'],
+    'Anti-Sune': ['反小鱼', '逆スーン'],
+    Sune: ['小鱼', 'スーン'],
+};
+const sourceLabels = {
+    'CubeSkills OLL algorithms': ['CubeSkills OLL 公式', 'CubeSkills の OLL 手順'],
+    'Cube Dojang OLL reference': ['Cube Dojang OLL 参考资料', 'Cube Dojang の OLL 参考資料'],
+    'CubeSkills PLL algorithms': ['CubeSkills PLL 公式', 'CubeSkills の PLL 手順'],
+    'CubeDojang PLL cases': ['CubeDojang PLL 情形', 'CubeDojang の PLL パターン'],
 };
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const formatMove = (move) => move.replaceAll("'", '′');
-const searchKey = (value) => String(value).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-const caseDetail = ({ group, aliases }) => [aliases?.[0], group].filter(Boolean).join(' · ');
+const searchKey = (value) => String(value).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const localLabel = (label, labels) => (0, i18n_js_1.t)(label, ...(labels[label] || [label, label]));
+const caseDetail = ({ group, aliases }) => [aliases?.[0] && localLabel(aliases[0], aliasLabels), localLabel(group, groupLabels)].filter(Boolean).join(' · ');
+function caseName(item, kind) {
+    if (kind === 'oll')
+        return item.name;
+    const code = item.name.replace(/ perm$/, '');
+    return (0, i18n_js_1.t)(item.name, `${code} 置换`, `${code}パーム`);
+}
 function stickerPatterns(kind, facelets) {
     if (kind === 'oll') {
         const edges = [1, 3, 5, 7].filter((index) => facelets[index] === 'U');
@@ -6553,7 +6972,7 @@ function caseCard(item, kind) {
     card.setAttribute('aria-pressed', 'false');
     const name = document.createElement('strong');
     const group = document.createElement('span');
-    name.textContent = item.name;
+    name.textContent = caseName(item, kind);
     group.className = 'catalog-card-group';
     group.textContent = caseDetail(item);
     card.append(diagram(item, kind), name, group);
@@ -6564,52 +6983,52 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
     <div class="catalog-layout">
       <div class="catalog-explorer">
         <div class="catalog-controls">
-          <div class="catalog-tabs" role="group" aria-label="Last-layer step">
+          <div class="catalog-tabs" role="group" aria-label="${(0, i18n_js_1.t)('Last-layer step', '末层步骤', '最上段の手順')}">
             <button type="button" data-catalog-kind="oll" aria-pressed="true">OLL <span></span></button>
             <button type="button" data-catalog-kind="pll" aria-pressed="false">PLL <span></span></button>
           </div>
-          <label class="catalog-search" for="catalog-search"><span>Find a case</span>
-            <input id="catalog-search" type="search" placeholder="Try 27 or Sune" autocomplete="off" spellcheck="false">
+          <label class="catalog-search" for="catalog-search"><span>${(0, i18n_js_1.t)('Find a case', '查找情形', 'パターンを検索')}</span>
+            <input id="catalog-search" type="search" autocomplete="off" spellcheck="false">
           </label>
           <div class="catalog-filters">
-            <label for="catalog-group"><span>Pattern group</span><select id="catalog-group"></select></label>
-            <label for="catalog-pattern"><span>Sticker pattern</span><select id="catalog-pattern"></select></label>
+            <label for="catalog-group"><span>${(0, i18n_js_1.t)('Pattern group', '图形分类', '形の分類')}</span><select id="catalog-group"></select></label>
+            <label for="catalog-pattern"><span>${(0, i18n_js_1.t)('Sticker pattern', '贴纸特征', 'ステッカーの特徴')}</span><select id="catalog-pattern"></select></label>
           </div>
         </div>
         <div class="catalog-results-heading">
           <p id="catalog-count" role="status"></p>
-          <button class="text-button" id="catalog-clear" type="button" hidden>Clear filters</button>
+          <button class="text-button" id="catalog-clear" type="button" hidden>${(0, i18n_js_1.t)('Clear filters', '清除筛选', '絞り込みを解除')}</button>
         </div>
-        <div id="catalog-results" class="catalog-results" role="group" aria-label="Matching cases"></div>
-        <p id="catalog-empty" class="catalog-empty" hidden>No cases match these filters.</p>
-        <footer id="catalog-sources" class="resource-footer" aria-label="Algorithm references"></footer>
+        <div id="catalog-results" class="catalog-results" role="group" aria-label="${(0, i18n_js_1.t)('Matching cases', '符合条件的情形', '条件に合うパターン')}"></div>
+        <p id="catalog-empty" class="catalog-empty" hidden>${(0, i18n_js_1.t)('No cases match these filters.', '没有符合筛选条件的情形。', '条件に合うパターンがありません。')}</p>
+        <footer id="catalog-sources" class="resource-footer" aria-label="${(0, i18n_js_1.t)('Algorithm references', '公式参考资料', '手順の参考資料')}"></footer>
       </div>
       <section id="catalog-player" class="demo-card catalog-player" aria-labelledby="catalog-case-heading">
         <div class="demo-header catalog-player-header">
           <div><h2 id="catalog-case-heading" tabindex="-1"></h2><p id="catalog-case-group"></p></div>
-          <button id="catalog-reset" type="button" class="icon-button" aria-label="Reset formula" title="Reset formula">${icon('reset')}</button>
+          <button id="catalog-reset" type="button" class="icon-button" aria-label="${(0, i18n_js_1.t)('Reset formula', '重置演示', '再生をリセット')}" title="${(0, i18n_js_1.t)('Reset formula', '重置演示', '再生をリセット')}">${icon('reset')}</button>
         </div>
         <div class="cube-stage catalog-stage">
-          <canvas id="catalog-canvas" role="img" aria-label="3D cube for the selected formula"></canvas>
-          <span class="stage-hint">${icon('hand')} Drag to rotate</span>
+          <canvas id="catalog-canvas" role="img" aria-label="${(0, i18n_js_1.t)('3D cube for the selected formula', '当前公式的 3D 魔方', '選択した手順の3Dキューブ')}"></canvas>
+          <span class="stage-hint">${icon('hand')} ${(0, i18n_js_1.t)('Drag to rotate', '拖动旋转', 'ドラッグで回転')}</span>
         </div>
         <div class="demo-controls">
           <p id="catalog-tip" class="demo-caption"></p>
           <div class="catalog-move-label">
-            <strong>Move sequence</strong>
-            <button type="button" data-catalog-notation class="text-button">Move notation</button>
+            <strong>${(0, i18n_js_1.t)('Move sequence', '公式步骤', '回転手順')}</strong>
+            <button type="button" data-catalog-notation class="text-button">${(0, i18n_js_1.t)('Move notation', '转动记号', '回転記号')}</button>
           </div>
-          <div class="move-strip catalog-moves" id="catalog-moves" aria-label="Move sequence"></div>
+          <div class="move-strip catalog-moves" id="catalog-moves" aria-label="${(0, i18n_js_1.t)('Move sequence', '公式步骤', '回転手順')}"></div>
           <div class="playback catalog-playback">
             <button class="button button-primary" id="catalog-play" type="button"></button>
-            <button class="button button-secondary playback-back" id="catalog-previous" type="button" aria-label="Previous move" title="Previous move">${icon('undo')}</button>
-            <button class="button button-secondary" id="catalog-next" type="button">${icon('step')} Next move</button>
+            <button class="button button-secondary playback-back" id="catalog-previous" type="button" aria-label="${(0, i18n_js_1.t)('Previous move', '上一步', '前の手')}" title="${(0, i18n_js_1.t)('Previous move', '上一步', '前の手')}">${icon('undo')}</button>
+            <button class="button button-secondary" id="catalog-next" type="button">${icon('step')} ${(0, i18n_js_1.t)('Next move', '下一步', '次の手')}</button>
           </div>
           <div class="playback-settings"><span class="playback-count" id="catalog-progress"></span>
-            <label for="catalog-speed">Playback speed <select id="catalog-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+            <label for="catalog-speed">${(0, i18n_js_1.t)('Playback speed', '播放速度', '再生速度')} <select id="catalog-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
           </div>
           <p id="catalog-outcome" class="catalog-outcome" role="status"></p>
-          <button class="text-button catalog-return" id="catalog-return" type="button">Back to cases</button>
+          <button class="text-button catalog-return" id="catalog-return" type="button">${(0, i18n_js_1.t)('Back to cases', '返回情形列表', 'パターン一覧に戻る')}</button>
         </div>
       </section>
     </div>`;
@@ -6643,12 +7062,13 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
             return;
         const length = selected.moves.length;
         const finished = position === length;
-        const label = playing ? 'Pause' : finished ? 'Replay' : 'Play formula';
+        const label = playing ? (0, i18n_js_1.t)('Pause', '暂停', '一時停止')
+            : finished ? (0, i18n_js_1.t)('Replay', '重播', 'もう一度再生') : (0, i18n_js_1.t)('Play formula', '播放公式', '手順を再生');
         play.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${label}</span>`;
         play.disabled = moving && !playing;
         next.disabled = moving || playing || finished;
         previous.disabled = moving || playing || position === 0;
-        find('#catalog-progress').textContent = `${position} / ${length} moves`;
+        find('#catalog-progress').textContent = (0, i18n_js_1.t)(`${position} / ${length} moves`, `${position} / ${length} 步`, `${position} / ${length} 手`);
         chips.forEach((chip, index) => {
             chip.classList.toggle('is-past', index < position);
             chip.classList.toggle('is-current', index === position);
@@ -6658,7 +7078,7 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
                 chip.removeAttribute('aria-current');
         });
         const reached = finished && (0, catalog_data_js_1.catalogGoalReached)(cube.getStickers(), kind);
-        outcome.textContent = finished ? (reached ? study[kind].finish : 'Sequence ended before reaching the target.') : '';
+        outcome.textContent = finished ? (reached ? study[kind].finish : (0, i18n_js_1.t)('Sequence ended before reaching the target.', '公式执行完毕，尚未达到目标状态。', '手順が終了しましたが、目標の状態に達していません。')) : '';
         outcome.dataset.reached = String(reached);
     }
     function resetPlayer(keepView = false) {
@@ -6702,7 +7122,7 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
             pause();
             return;
         }
-        playerHeading.textContent = item.name;
+        playerHeading.textContent = caseName(item, kind);
         find('#catalog-case-group').textContent = caseDetail(item);
         find('#catalog-tip').textContent = study[kind].tip;
         chips = item.moves.map((move) => {
@@ -6717,13 +7137,14 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
         const query = searchKey(search.value);
         const number = kind === 'oll' ? /^(?:oll)?(\d+)$/.exec(query) : null;
         const filtered = data[kind].filter((item) => {
-            const labels = [item.id, item.name, ...(item.aliases || [])];
+            const aliases = item.aliases || [];
+            const labels = [item.id, item.name, caseName(item, kind), ...aliases, ...aliases.map((alias) => localLabel(alias, aliasLabels))];
             const matchesSearch = number ? item.number === Number(number[1]) : labels.some((label) => searchKey(label).includes(query));
             return (!group.value || item.group === group.value)
                 && (!pattern.value || stickerPatterns(kind, item.facelets).includes(pattern.value))
                 && matchesSearch;
         });
-        find('#catalog-count').textContent = `${filtered.length} of ${data[kind].length} cases`;
+        find('#catalog-count').textContent = (0, i18n_js_1.t)(`${filtered.length} of ${data[kind].length} cases`, `显示 ${filtered.length} 个，共 ${data[kind].length} 个情形`, `全${data[kind].length}件中${filtered.length}件を表示`);
         find('#catalog-clear').hidden = !search.value && !group.value && !pattern.value;
         find('#catalog-empty').hidden = filtered.length > 0;
         results.replaceChildren(...filtered.map((item) => {
@@ -6749,20 +7170,22 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
             kind = nextKind;
             for (const tab of tabs)
                 tab.setAttribute('aria-pressed', String(tab.dataset.catalogKind === kind));
-            const groups = [...new Set(data[kind].map((item) => item.group))].sort((left, right) => left.localeCompare(right));
-            group.replaceChildren(new Option('All groups', ''), ...groups.map((label) => new Option(label, label)));
-            pattern.replaceChildren(new Option('All patterns', ''), ...patternOptions[kind].map(([value, label]) => new Option(label, value)));
+            const groups = [...new Set(data[kind].map((item) => item.group))]
+                .map((value) => [value, localLabel(value, groupLabels)])
+                .sort((left, right) => left[1].localeCompare(right[1], (0, i18n_js_1.getLocale)()));
+            group.replaceChildren(new Option((0, i18n_js_1.t)('All groups', '所有分类', 'すべての分類'), ''), ...groups.map(([value, label]) => new Option(label, value)));
+            pattern.replaceChildren(new Option((0, i18n_js_1.t)('All patterns', '所有特征', 'すべての特徴'), ''), ...patternOptions[kind].map(([value, label]) => new Option(label, value)));
             search.placeholder = study[kind].search;
             clearFilters();
             const references = (sources[kind] || []).map(({ label, href }) => {
                 const link = document.createElement('a');
-                link.textContent = label;
+                link.textContent = localLabel(label, sourceLabels);
                 link.href = href;
                 link.target = '_blank';
                 link.rel = 'noreferrer';
                 return link;
             });
-            find('#catalog-sources').replaceChildren(...(references.length ? ['Algorithm references', ...references] : []));
+            find('#catalog-sources').replaceChildren(...(references.length ? [(0, i18n_js_1.t)('Algorithm references', '公式参考资料', '手順の参考資料'), ...references] : []));
         }
         if (caseId) {
             clearFilters();
@@ -6818,7 +7241,7 @@ function mountCatalog(container, { oll, pll, sources = {}, onKindChange }) {
         playing = false;
         updatePlayer();
     });
-    return { show, pause };
+    return { show, pause, getSelection: () => ({ kind, id: selected?.id }) };
 }
 
 },
@@ -7018,6 +7441,428 @@ const cases = {
     ],
 };
 exports.pllCatalog = Object.entries(cases).flatMap(([group, entries]) => entries.map(([code, algorithm]) => ({ id: code.toLowerCase(), name: `${code} perm`, group, algorithm })));
+
+},
+"./page-locales.js": function (require, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ui = ui;
+exports.localizePage = localizePage;
+const i18n_js_1 = require("./i18n.js");
+const copy = {
+    '.': ['。', '。'],
+    '3D cube set to your sticker colors. Drag or use arrow keys to rotate the view.': ['按你录入的贴纸颜色显示的 3D 魔方。拖动或使用方向键旋转视角。', '入力した色を反映した 3D キューブ。ドラッグまたは矢印キーで視点を回転できます。'],
+    '3D cube showing the lesson goal. Drag or use arrow keys to rotate the view.': ['显示课程目标的 3D 魔方。拖动或使用方向键旋转视角。', 'レッスンの完成形を示す 3D キューブ。ドラッグまたは矢印キーで視点を回転できます。'],
+    '3D demonstration cube. Drag or use arrow keys to rotate the view.': ['3D 演示魔方。拖动或使用方向键旋转视角。', 'デモ用 3D キューブ。ドラッグまたは矢印キーで視点を回転できます。'],
+    '3D practice cube. Drag or use arrow keys to rotate the view.': ['3D 练习魔方。拖动或使用方向键旋转视角。', '練習用 3D キューブ。ドラッグまたは矢印キーで視点を回転できます。'],
+    Advanced: ['进阶', '上級'],
+    'Advanced methods': ['进阶解法', '上級解法'],
+    'Advanced CFOP': ['进阶 CFOP', '上級 CFOP'],
+    'Algorithm library': ['公式库', '手順集'],
+    Algorithms: ['公式库', '手順集'],
+    Back: ['后', '奥'],
+    Beginner: ['入门', '入門'],
+    'Beginner method': ['入门解法', '入門解法'],
+    'Build a white cross, then check that each edge lines up with the center on its side.': ['拼出白色十字，再确认各棱块的侧面颜色与同侧中心块对齐。', '白い十字を作り、各エッジの側面の色が同じ面のセンターと揃っているか確認します。'],
+    'CFOP LAST LAYER': ['CFOP 末层', 'CFOP 最終層'],
+    'CUBE VERIFIED': ['魔方状态已验证', 'キューブの状態を確認済み'],
+    'Cancel exact search': ['取消精确搜索', '厳密探索を中止'],
+    Cases: ['公式', '手順'],
+    'Clockwise is as seen looking straight at the face you’re turning. Dragging changes your view while the face letters stay fixed.': ['顺时针以正对要转动的面为准。拖动只改变视角，各面的字母仍然固定。', '時計回りは、回す面を正面から見たときの向きです。ドラッグで視点を変えても、各面の記号は変わりません。'],
+    'Close move notation': ['关闭转动记号', '回転記号の説明を閉じる'],
+    'Cross, F2L, OLL, PLL': ['十字、F2L、OLL、PLL', 'クロス、F2L、OLL、PLL'],
+    'Cube Club home': ['Cube Club 首页', 'Cube Club ホーム'],
+    'Cube Club | Learn to solve a Rubik’s Cube': ['Cube Club | 学习还原三阶魔方', 'Cube Club | ルービックキューブの解き方'],
+    'Cube tip': ['魔方技巧', 'キューブのコツ'],
+    'Cube view': ['魔方视图', 'キューブ表示'],
+    'CubeSkills beginner method': ['CubeSkills 入门解法', 'CubeSkills の入門解法'],
+    'CubeSkills F2L cases': ['CubeSkills F2L 情形', 'CubeSkills の F2L パターン'],
+    'CubeSkills four-look last layer': ['CubeSkills 四步末层解法', 'CubeSkills の 4 ルック最終層'],
+    'Full OLL and PLL reference': ['OLL 与 PLL 参考资料', 'OLL・PLL の参考資料'],
+    DEMONSTRATION: ['演示', 'デモ'],
+    Demo: ['演示', 'デモ'],
+    Down: ['下', '下'],
+    'Drag to rotate': ['拖动旋转视角', 'ドラッグで視点を回転'],
+    'Each letter represents a face of the cube. Read a sequence from left to right. Keep the same grip unless a lesson asks you to reorient the cube.': ['每个字母代表魔方的一个面。公式从左到右读。除非课程要求转动整个魔方，否则保持握法不变。', '各文字はキューブの面を表します。手順は左から右に読みます。キューブ全体の向きを変える指示があるとき以外は、同じ持ち方を保ちます。'],
+    'Enable JavaScript to use the interactive lessons and practice cube.': ['请启用 JavaScript，以使用互动课程和练习魔方。', '対話型レッスンと練習用キューブを使うには、JavaScript を有効にしてください。'],
+    Example: ['示例', '例'],
+    'FREE PRACTICE': ['自由练习', 'フリー練習'],
+    'Find your pattern, match the grip shown, and play the formula one move at a time.': ['找到与你的魔方相同的图案，按图调整握法，再逐步播放公式。', '同じパターンを探し、図と同じ向きに持って、手順を一手ずつ再生します。'],
+    Front: ['前', '手前'],
+    'Further reading': ['延伸阅读', '参考資料'],
+    Goal: ['目标', '完成形'],
+    'God’s Number is 20': ['魔方的上帝之数是 20', '神の数は 20'],
+    'Interactive cube': ['互动魔方', '操作できるキューブ'],
+    'Judge clockwise while looking straight at the face you’re turning.': ['判断顺时针时，正对你要转动的面。', '時計回りの向きは、回す面を正面から見て判断します。'],
+    'Keep searching for proof': ['继续搜索以证明最短', '最短性の証明まで探索を続ける'],
+    'Kociemba’s two-phase method': ['Kociemba 两阶段算法', 'Kociemba の二段階法'],
+    'Korf’s optimal search': ['Korf 的最优搜索', 'Korf の最適探索'],
+    Language: ['语言', '言語'],
+    'Layer by layer': ['层先法', '層ごとに揃える'],
+    Learn: ['课程', '学ぶ'],
+    'Learn beginner and CFOP methods, explore shortest solutions, and scan your own 3×3 Rubik’s Cube for an interactive tutorial.': ['学习三阶魔方入门解法与 CFOP，探索最短解，或扫描自己的魔方生成互动教程。', '3×3 キューブの入門解法と CFOP、最短解を学び、手持ちのキューブをスキャンして対話型ガイドを作れます。'],
+    'Learning track': ['学习路线', '学習コース'],
+    Left: ['左', '左'],
+    'Lesson 1 of 7': ['第 1 课，共 7 课', 'レッスン 1 / 7'],
+    Lessons: ['课程列表', 'レッスン一覧'],
+    'Lessons completed': ['已完成的课程', '完了したレッスン'],
+    'Main navigation': ['主导航', 'メインナビゲーション'],
+    'Make the white cross': ['拼出白色十字', '白いクロスを作る'],
+    'Mark complete': ['标记完成', '完了にする'],
+    'Mark complete & continue': ['完成并继续', '完了して次へ'],
+    'Move guide': ['操作导引', '手順ガイド'],
+    'Move notation': ['转动记号', '回転記号'],
+    'Move sequence': ['转动序列', '回転手順'],
+    'Next move': ['下一步', '次の一手'],
+    'Open move notation': ['查看转动记号', '回転記号を見る'],
+    'Open the full OLL library': ['查看完整 OLL 公式库', 'OLL 手順集を開く'],
+    'Play moves': ['播放步骤', '手順を再生'],
+    'Play this stage': ['播放本阶段', 'この段階を再生'],
+    'Playback speed': ['播放速度', '再生速度'],
+    Practice: ['练习', '練習'],
+    'Practice cube': ['练习魔方', '練習用キューブ'],
+    'Previous lesson': ['上一课', '前のレッスン'],
+    'Previous move': ['上一步', '前の一手'],
+    'Prove the fewest turns': ['验证最少步数', '最小手数を証明'],
+    'QUICK REFERENCE': ['速查', 'クイックリファレンス'],
+    'Reset cube': ['重置魔方', 'キューブをリセット'],
+    'Reset demonstration': ['重置演示', 'デモをリセット'],
+    'Reset viewing angle': ['重置视角', '視点をリセット'],
+    'Restart tutorial': ['重新开始导引', 'ガイドを最初から'],
+    'Review stickers': ['检查贴纸', 'ステッカーを確認'],
+    Right: ['右', '右'],
+    'Rotate the whole cube in the direction of R, U, or F, respectively. Read the remaining moves from the new grip.': ['分别沿 R、U、F 的方向转动整个魔方，换好握法后再读剩余步骤。', 'キューブ全体をそれぞれ R、U、F と同じ向きに回します。以降は持ち替えた向きから手順を読みます。'],
+    'Rubik’s official solve guide': ['Rubik’s 官方还原指南', 'Rubik’s 公式の解き方ガイド'],
+    'SCAN & SOLVE': ['扫描与求解', 'スキャンして解く'],
+    SOLVED: ['已还原', '完成'],
+    'STARTING STATE': ['起始状态', '開始状態'],
+    'STEP 1 OF 7': ['第 1 步，共 7 步', 'ステップ 1 / 7'],
+    Scan: ['扫描', 'スキャン'],
+    'Scan & solve': ['扫描与求解', 'スキャンして解く'],
+    'Scan all six faces or enter their colors by hand. Then follow a tutorial built from your cube’s current state.': ['扫描六个面或手动录入颜色，再跟着为当前局面生成的教程还原。', '6 面すべてをスキャンするか、色を手入力します。その状態に合わせて作成された手順で揃えましょう。'],
+    Scramble: ['打乱', 'スクランブル'],
+    'Scramble the cube or start solved. Use the move buttons to turn any face.': ['可以先打乱，也可以从还原状态开始。用转动按钮操作任意一个面。', 'スクランブルするか、完成状態から始めます。各面は対応するボタンで回せます。'],
+    'Scramble used': ['打乱公式', '使用したスクランブル'],
+    'Shortest search': ['最短解搜索', '最短解の探索'],
+    'Shortest-path lab': ['最短路径实验', '最短経路の実験'],
+    'Solution method': ['还原方法', '解法'],
+    'Solve your cube': ['还原你的魔方', '自分のキューブを解く'],
+    'Start with yellow up and green facing you. Choose a method, then follow the turns on your cube.': ['从黄色朝上、绿色朝前开始。选择一种解法，再在实物魔方上跟做。', '黄色を上、緑を手前に持ちます。解法を選び、実物のキューブを手順に沿って回します。'],
+    'THE 3×3 GUIDE': ['三阶魔方指南', '3×3 キューブガイド'],
+    'The 2 means a 180° turn in either direction.': ['数字 2 表示转动 180°，两个方向都可以。', '2 は 180° 回転です。どちら向きに回しても同じ結果になります。'],
+    'The prime mark means 90° counterclockwise.': ['撇号表示逆时针转动 90°。', 'プライム記号は反時計回りに 90° 回すことを表します。'],
+    'Try it yourself': ['动手练习', '自分で回してみる'],
+    'Turn a face': ['转动魔方面', '面を回す'],
+    'Turn the middle slice in the same direction as L, D, or F, respectively.': ['分别沿 L、D、F 的方向转动对应的中层。', 'それぞれ L、D、F と同じ向きに、対応する中間層を回します。'],
+    'Turn the named outer face and the layer next to it together. For example, r is the right two layers. Rw means the same as r.': ['同时转动字母所指的外层及相邻的一层。例如 r 表示转动右侧两层，Rw 与 r 相同。', '記号が示す外層と隣の層を同時に回します。たとえば r は右側の 2 層です。Rw も r と同じです。'],
+    'Turn the right face 90° clockwise.': ['将右面顺时针转动 90°。', '右面を時計回りに 90° 回します。'],
+    'Tutorial stages': ['教程阶段', 'ガイドの段階'],
+    Undo: ['撤销', '元に戻す'],
+    Up: ['上', '上'],
+    'Verify the shortest solution': ['验证最短解', '最短解を検証'],
+    'What to check': ['完成检查', '確認ポイント'],
+    'What to do': ['操作步骤', '進め方'],
+    'Wide turns, slices, and regrips': ['宽层、中层和整转', 'ワイド回転・中間層・持ち替え'],
+    'Your 3D cube': ['你的 3D 魔方', '自分の 3D キューブ'],
+    'Your progress': ['学习进度', '学習の進捗'],
+    'Your solution': ['你的还原步骤', 'あなたの解法'],
+};
+function ui(english) {
+    return Object.hasOwn(copy, english) ? (0, i18n_js_1.t)(english, ...copy[english]) : english;
+}
+function localizePage(document) {
+    document.documentElement.lang = (0, i18n_js_1.getLocale)();
+    if ((0, i18n_js_1.getLocale)() === 'en')
+        return;
+    document.title = ui(document.title);
+    const description = document.querySelector('meta[name="description"]');
+    if (description)
+        description.content = ui(description.content);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.parentElement?.closest('script, style, svg'))
+            continue;
+        const english = node.data.trim();
+        if (english && Object.hasOwn(copy, english))
+            node.data = node.data.replace(english, () => ui(english));
+    }
+    for (const node of document.querySelectorAll('[aria-label], [title], [placeholder]')) {
+        for (const attribute of ['aria-label', 'title', 'placeholder']) {
+            if (node.hasAttribute(attribute))
+                node.setAttribute(attribute, ui(node.getAttribute(attribute)));
+        }
+    }
+}
+
+},
+"./lesson-locales.js": function (require, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.localizeLessons = localizeLessons;
+// Entries contain [Simplified Chinese, Japanese]. Moves and cube states come from the base lessons.
+const copy = {
+    'white-cross': {
+        title: ['白色十字', '白い十字'],
+        heading: ['拼出白色十字', '白い十字を作る'],
+        summary: ['拼出白色十字，并检查每个棱块的侧面颜色是否对准对应的中心块。', '白い十字を作り、各エッジの側面の色が中心の色とそろっているか確認します。'],
+        intro: ['把黄色中心块朝上、白色中心块朝下。找出四个带白色的棱块。每个棱块都有两种颜色。', '黄色の中心を上、白の中心を下にして持ちます。白を含むエッジを4つ探しましょう。エッジには2色あります。'],
+        steps: [
+            {
+                title: ['先拼一朵小花', '黄色の中心に花を作る'],
+                text: ['把四个白色棱块移到黄色中心块四周，让白色贴纸都朝上。', '白いエッジを黄色の中心の周りに集め、4枚の白いステッカーを上に向けます。'],
+            },
+            {
+                title: ['逐个把白色棱块提到顶层', 'エッジを1つずつ上げる'],
+                text: ['白色贴纸朝下时，将棱块所在的侧面转 180°。棱块在顶层或底层且白色朝侧面时，先把该侧面转 90°，让棱块进入中层。棱块在中层后，转动另一张贴纸所在的侧面，把白色提到顶面。', '白が下を向いているときは、そのエッジがある側面を180°回します。上段または下段で白が横を向いていたら、その側面を90°回して中段に移します。中段からは、もう一方の色が見える側面を回して白を上に向けます。'],
+            },
+            {
+                title: ['对准每片花瓣的侧色，再转半圈', '花びらの色をそろえて半回転する'],
+                text: ['转动 U，让某片花瓣的侧色对准同色中心块。把这个中心块朝向自己，做 F2。重复处理四片花瓣，底面就会形成白色十字。', 'U を回して、花びらの側面の色を同じ色の中心に合わせます。その面を手前にして F2 をします。4つとも繰り返すと、底面に白い十字ができます。'],
+            },
+        ],
+        tip: ['准备提起新的棱块时，先用 U 腾出该侧面正上方的位置。', '次のエッジを持ち上げる前に、U でその側面の真上の位置を空けておきます。'],
+        demoTitle: ['放入最后一个棱块', '最後のエッジを入れる'],
+        demoCaption: ['白绿棱块已对准绿色中心块。把绿色面转 180°，它就会落入白色十字。', '白と緑のエッジが緑の中心の上にそろっています。緑の面を180°回して、白い十字の位置に下ろします。'],
+        goalCaption: ['四个白色棱块紧邻白色中心块。每个棱块的另一种颜色都与对应的侧面中心块相同。', '白の中心に4つの白いエッジが接しています。各エッジのもう一方の色も、対応する側面の中心とそろっています。'],
+    },
+    'white-corners': {
+        title: ['白色角块', '白いコーナー'],
+        heading: ['完成白色底层', '白の一段目を完成させる'],
+        summary: ['将每个白色角块放入两个同色侧面中心块之间，复原整个底层。', '白を含むコーナーを対応する2つの側面の中心の間に入れて、下段をそろえます。'],
+        intro: ['保持白色十字朝下、黄色朝上。角块有三种颜色。白色之外的两种颜色决定它属于哪两个侧面中心块之间。', '白い十字を下、黄色を上にして持ちます。コーナーは3色です。白以外の2色を見ると、どの側面の中心の間に入るか分かります。'],
+        steps: [
+            {
+                title: ['找到角块应在的位置', 'コーナーの行き先を見つける'],
+                text: ['选一个顶层的白色角块。转动整个魔方，让它的目标槽位于下层前右角。再转 U，把角块移到目标槽的正上方。', '上段の白いコーナーを1つ選びます。キューブ全体を回して、入れる場所を右手前の下段にします。次に U を回して、そのコーナーを入れる場所の真上に運びます。'],
+            },
+            {
+                title: ['按白色贴纸的朝向插入', '白の向きに合わせて入れる'],
+                text: ['角块在上层前右角时，白色朝右就做 R U R′，白色朝前就做 F′ U′ F，白色朝上就做 R U2 R′ U′ R U R′。', '右手前の上段にあるコーナーの白が右向きなら R U R′、手前向きなら F′ U′ F、上向きなら R U2 R′ U′ R U R′ です。'],
+            },
+            {
+                title: ['取出放错的角块', '間違った場所のコーナーを取り出す'],
+                text: ['如果白色角块在底层，但位置或朝向不对，就把它持在下层前右角，做 R U R′。在顶层找到它，将它移到正确槽位正上方，再插入。', '下段の白いコーナーの位置や向きが違っていたら、そのコーナーを右手前の下段にして R U R′ をします。上段に出たコーナーを正しい場所の真上に移し、入れ直します。'],
+            },
+        ],
+        tip: ['白色底层完成后，四个侧面的最下面一排都应与各自的中心块同色。', '白の一段目ができたら、4つの側面の下段がそれぞれ中心の色とそろっているか確認しましょう。'],
+        demoTitle: ['白色朝右', '白が右向き'],
+        demoCaption: ['白色贴纸朝右。角块就在目标槽的正上方，三步即可插入。', '白いステッカーは右向きです。コーナーは入れる場所の真上にあり、3手で入ります。'],
+        goalCaption: ['底面全白，四个侧面的最下面一排也分别与各自的中心块同色。', '底面全体が白く、各側面の下段もそれぞれの中心の色とそろっています。'],
+        cases: {
+            'White faces front': { title: ['白色朝前', '白が手前向き'], text: ['白色贴纸在上层前右角朝向自己。用前面的转动把角块放进目标槽。', '右手前の上段にあるコーナーの白が手前を向いています。手前の面を使ってコーナーを入れます。'] },
+            'White faces up': { title: ['白色朝上', '白が上向き'], text: ['白色贴纸朝上。这组动作会调整角块朝向，再将它插入同一个下层前右槽。', '白いステッカーは上向きです。この手順で向きを変え、同じ右手前の下段に入れます。'] },
+        },
+    },
+    'middle-layer': {
+        title: ['中层棱块', '二段目のエッジ'],
+        heading: ['复原中层', '二段目をそろえる'],
+        summary: ['保持白色底层已复原，将中层的四个棱块放入正确位置。', '白の一段目を保ったまま、中段の4つのエッジを正しい場所に入れます。'],
+        intro: ['保持黄色朝上、白色朝下。中层要放入的是既不带白色也不带黄色的棱块。', '黄色を上、白を下にして持ちます。中段に入るのは、白も黄色も含まないエッジです。'],
+        steps: [
+            { title: ['对准一个顶层棱块', '上段のエッジの色を合わせる'], text: ['选一个不带黄色的顶层棱块。转 U，把朝向自己的贴纸对准同色的侧面中心块，并让该面继续朝向自己。', '黄色を含まない上段のエッジを選びます。U を回して、手前に見える色を同じ色の側面の中心にそろえ、その面を手前にします。'] },
+            { title: ['判断插入左边还是右边', '左か右かを判断する'], text: ['看棱块朝上的贴纸与左、右哪个中心块同色。插入右槽做 U R U′ R′ U′ F′ U F。插入左槽做 U′ L′ U L U F U′ F′。', 'エッジの上向きの色が、左と右のどちらの中心と同じか確認します。右に入れるなら U R U′ R′ U′ F′ U F、左に入れるなら U′ L′ U L U F U′ F′ です。'] },
+            { title: ['换出位置错误的棱块', '中段の間違ったエッジを取り出す'], text: ['需要的棱块已卡在中层时，将任一个顶层棱块插入它所在的槽，把它换到顶层。再对准并把换出的棱块插到正确位置。重复到四个侧面的下面两排都与各自中心块同色。', '入れたいエッジが中段の違う場所にあれば、上段の別のエッジをそこに入れて取り出します。取り出したエッジを合わせて、正しい場所に入れます。各側面の下2段が中心の色とそろうまで繰り返します。'] },
+        ],
+        tip: ['第一步转顶层时，棱块先远离目标槽。要插到右槽，就先将前面的棱块移向左边。', '最初の上段の回転では、エッジを入れる場所からいったん離します。右に入れる場合は、手前のエッジをまず左へ動かします。'],
+        demoTitle: ['插入右槽', '右側に入れる'],
+        demoCaption: ['绿色已对准前面的中心块，橙色贴纸朝上，所以这个棱块应插入右槽。', '手前の緑が中心とそろっています。上向きの色はオレンジなので、このエッジは右側に入ります。'],
+        goalCaption: ['四个侧面的底层和中层都与各自的中心块同色。', '4つの側面の下段と中段が、それぞれの中心の色とそろっています。'],
+        cases: {
+            'Insert to the left': { title: ['插入左槽', '左側に入れる'], text: ['绿色已对准前面的中心块，红色贴纸朝上，所以这个棱块应插入左槽。', '手前の緑が中心とそろっています。上向きの色は赤なので、このエッジは左側に入ります。'] },
+        },
+    },
+    'yellow-cross': {
+        title: ['黄色十字', '黄色い十字'],
+        heading: ['拼出黄色十字', '黄色い十字を作る'],
+        summary: ['调整顶层四个棱块，让黄色贴纸都朝上，形成十字。', '上段の4つのエッジの黄色を上に向けて、十字を作ります。'],
+        intro: ['保持黄色中心块朝上，只看紧邻它的四个棱块。先把角块和侧面颜色放在一边。', '黄色を上にして、黄色の中心のすぐ隣にある4つのエッジを見ます。コーナーと側面の色は後で確認します。'],
+        steps: [
+            { title: ['辨认顶面的图案', '上面の形を見分ける'], text: ['两个相对的棱块黄色朝上是一字形，相邻的两个是 L 形。四个都没有黄色朝上是点形，四个都朝上就已经是十字。', '向かい合う2つが黄色なら直線、隣り合う2つならL字です。黄色が上を向くエッジがなければ点、4つとも上を向いていれば十字ができています。'] },
+            { title: ['按图案放好魔方', '形に合わせて持つ'], text: ['一字形横着摆，让黄色棱块在左、右两边。L 形让黄色棱块在后、左两边。点形从任一侧开始。', '直線は左右に伸びるように持ちます。L字の黄色いエッジは奥と左に置きます。点ならどの側面を手前にしても構いません。'] },
+            { title: ['做完公式后重新观察', '手順を回して形を確認する'], text: ['做 F R U R′ U′ F′。点变成 L 形，L 形变成一字形，一字形变成十字。每次重复前都先观察新图案，再调整握法。', 'F R U R′ U′ F′ をします。点はL字に、L字は直線に、直線は十字になります。繰り返す前に、その都度形を見て持ち方を合わせます。'] },
+        ],
+        tip: ['四个顶层棱块的黄色都朝上，就是十字。此时它们的侧色仍可能没有对齐。', '4つのエッジの黄色がすべて上を向けば十字の完成です。側面の色を合わせるのは後の手順です。'],
+        demoTitle: ['从一字形开始', '直線から始める'],
+        demoCaption: ['黄色棱块在中心块的左、右两边。做一次公式即可形成十字。', '中心の左右に黄色いエッジがあります。手順を1回回すと十字になります。'],
+        goalCaption: ['顶面四个黄色棱块和中心块组成十字。', '上面を見て、中心の周りの4つの黄色いエッジが十字になっていることを確認します。'],
+        cases: {
+            'From an L': { title: ['从 L 形开始', 'L字から始める'], text: ['把黄色棱块放在后、左两边。第一次变成横着的一字形，第二次形成十字。', '黄色いエッジを奥と左に置きます。1回目で横の直線になり、次の1回で十字になります。'] },
+            'From a dot': { title: ['从点形开始', '点から始める'], text: ['先做一次形成 L 形。在这个例子中，做 U2 将黄色棱块移到后、左两边，再继续做公式。', '1回目でL字になります。この例では U2 で黄色いエッジを奥と左に移し、次の手順に進みます。'] },
+        },
+    },
+    'yellow-face': {
+        title: ['黄色顶面', '黄色の上面'],
+        heading: ['完成黄色顶面', '上面を黄色でそろえる'],
+        summary: ['调整剩余角块的朝向，让整个顶面都变成黄色。', '残りのコーナーの向きを変え、上面全体を黄色にします。'],
+        intro: ['黄色十字在顶面时，数一数有几个角块的黄色贴纸朝上。这个数量决定同一组公式要从哪个角度开始。', '黄色い十字を上にして、黄色が上を向いているコーナーの数を数えます。その数で、同じ手順を始めるときの向きが決まります。'],
+        steps: [
+            { title: ['检查黄色角块', '黄色いコーナーを確認する'], text: ['只有一个黄色朝上时，把它放在上层前左角。没有黄色朝上时，把一个黄色朝左的角块放在上层前左角。有两个黄色朝上时，把一个黄色朝前的角块放在上层前左角。', '黄色が上向きのコーナーが1つなら、そのコーナーを左手前の上段へ。0なら黄色が左を向くコーナーを、2つなら黄色が手前を向くコーナーを、左手前の上段に置きます。'] },
+            { title: ['调整角块朝向', 'コーナーの向きを変える'], text: ['做 R U R′ U R U2 R′。七步做完前，同一个侧面始终朝向自己。', 'R U R′ U R U2 R′ をします。7手が終わるまで、同じ面を手前にしたまま回します。'] },
+            { title: ['再次观察，按需重复', '形を見直して繰り返す'], text: ['重新数有几个角块的黄色朝上，根据新图案调整握法。按需重复公式，直到顶面九张贴纸全是黄色。', '黄色が上向きのコーナーを数え直し、新しい形に合わせて持ち替えます。上面の9枚がすべて黄色になるまで繰り返します。'] },
+        ],
+        tip: ['角块黄色朝上时，另外两张贴纸可能仍未对准中心块。下一课再把角块移到正确位置。', 'コーナーの黄色が上を向いていても、側面の2色はまだ中心と合わないことがあります。コーナーの位置は次のレッスンでそろえます。'],
+        demoTitle: ['一个角块黄色朝上', '黄色が上向きのコーナーが1つ'],
+        demoCaption: ['唯一黄色朝上的角块位于前左。本例做一次公式即可完成黄色顶面。', '上向きの黄色が1つだけ、左手前にあります。この例では手順1回で上面が黄色にそろいます。'],
+        goalCaption: ['顶面九张贴纸全部为黄色。', '上面の9枚すべてが黄色です。'],
+        cases: {
+            'No yellow corners up': { title: ['零个角块黄色朝上', '上向きの黄色がない'], text: ['让上层前左角的黄色贴纸朝左。本例第一次做完公式后，只有该槽位的角块黄色朝上。', '左手前の上段で黄色が左を向くように持ちます。この例では1回目の後、その場所に上向きの黄色が1つできます。'] },
+            'Two yellow corners up': { title: ['两个角块黄色朝上', '黄色が上向きのコーナーが2つ'], text: ['让上层前左角的黄色贴纸朝向自己。做一次后观察新图案，再按演示完成角块定向。', '左手前の上段の黄色を手前に向けます。1回目の後に新しい形を確認し、図の手順で残りの向きをそろえます。'] },
+        },
+    },
+    'yellow-corners': {
+        title: ['黄色角块', '黄色いコーナー'],
+        heading: ['把黄色角块移到正确位置', '黄色いコーナーの位置をそろえる'],
+        summary: ['移动黄色角块，使每个角块的两张侧面贴纸都与相邻的中心块同色。', '黄色いコーナーを動かし、側面の2色をそれぞれ対応する中心の色にそろえます。'],
+        intro: ['看看哪个侧面顶排两端的角块贴纸同色。即使该颜色与中心块不同，这一对同色角块也能告诉你该从哪里开始。', '側面の上段の両端が同じ色になっている面を探します。中心と違う色でも、この同色のペアが持つ向きの目印になります。'],
+        steps: [
+            { title: ['找到同色的一对', '同色のコーナーペアを探す'], text: ['如果四个侧面各有一对同色角块，转 U 把它们与中心块对齐，就能继续下一步。如果一对也没有，任选一个侧面朝前做一次公式，就会出现一对。', '4つの側面すべてにペアがあれば、U で中心の色に合わせれば次へ進めます。ペアが1つもなければ、どの面を手前にしてもよいので手順を1回回すと、ペアができます。'] },
+            { title: ['对准同色的一对并放在左侧', '同色のペアを合わせて左に置く'], text: ['转 U，把两个同色的角块贴纸对准同色中心块。保持黄色朝上，转动整个魔方，让这一面对着左边。', 'U を回し、ペアを同じ色の中心にそろえます。黄色を上にしたままキューブ全体を回し、その面を左側にします。'] },
+            { title: ['交换右侧的两个角块', '右側の2つのコーナーを入れ替える'], text: ['做 R U R′ U′ R′ F R2 U′ R′ U′ R U R′ F′。顶层角块的侧色这时应与对应中心块相同。同色角块中间的棱块还可能没有对齐。', 'R U R′ U′ R′ F R2 U′ R′ U′ R U R′ F′ をします。上段のコーナーの側面の色が、中心とそろいます。ペアの間のエッジはまだずれていても構いません。'] },
+        ],
+        tip: ['检查角块时，只看各侧面顶排两端的贴纸。中间的贴纸留到最后一课。', 'コーナーを確認するときは、各側面の上段の両端を見ます。真ん中のエッジは最後のレッスンで合わせます。'],
+        demoTitle: ['同色角块位于左侧', 'そろったコーナーを左に置く'],
+        demoCaption: ['左面的一对同色角块已对准中心块。这组公式会交换右侧的两个角块。', '左側面のコーナーペアが中心の色とそろっています。この手順で右側の2つを入れ替えます。'],
+        goalCaption: ['各侧面顶排两端的角块贴纸均与该面的中心块同色。', '各側面の上段の両端を見て、どちらも中心の色とそろっていることを確認します。'],
+    },
+    'yellow-edges': {
+        title: ['黄色棱块', '黄色いエッジ'],
+        heading: ['复原最后几个棱块', '最後のエッジをそろえる'],
+        summary: ['将最后三个或四个棱块循环到正确位置，完成整颗魔方。', '最後の3つまたは4つのエッジを正しい位置へ移して、キューブを完成させます。'],
+        intro: ['保持黄色面朝上，检查各侧面顶排中间的贴纸。当这四张贴纸都与对应的中心块同色时，魔方就复原了。', '黄色を上にして、各側面の上段中央を見ます。この4枚がそれぞれの中心の色とそろえば、完成です。'],
+        steps: [
+            { title: ['把已复原的一面放到后面', 'そろった面を奥に置く'], text: ['如果某个侧面从上到下已经全同色，就转动整个魔方使该面朝后。如果所有侧面都已经复原，就完成了。', '上から下まで色がそろった側面があれば、キューブ全体を回してその面を奥にします。すべての側面がそろっていれば完成です。'] },
+            { title: ['循环其余棱块', 'ほかのエッジを循環させる'], text: ['做 R U′ R U R U R U′ R′ U′ R2。后面的棱块保持不动。如果侧面仍未复原，让同一面继续朝后，再做一次。', 'R U′ R U R U R U′ R′ U′ R2 をします。奥のエッジはそのままです。側面がまだそろわなければ、同じ面を奥にしたままもう1回繰り返します。'] },
+            { title: ['如果没有已复原的面，先做出一个', 'そろった面がなければ1面作る'], text: ['一开始没有已复原的侧面，就任选一面朝前做一次公式。找出这时复原的侧面，把它放到后面，再循环剩余棱块。', 'そろった側面がなければ、どの向きからでも手順を1回回します。新しくそろった面を奥にし、残りのエッジを循環させます。'] },
+        ],
+        tip: ['最后，每个面都应只有一种颜色。除了眼前的几面，别忘了检查背面和底面。', '最後は6面すべてがそれぞれ1色にそろいます。見えている面に加えて、奥の面と底面も確認しましょう。'],
+        demoTitle: ['循环三个棱块', '3つのエッジを循環させる'],
+        demoCaption: ['背面已经复原。做一次公式，其他三个棱块就会移到正确位置。', '奥の面はすでにそろっています。1回の手順で、ほかの3つのエッジが正しい位置に移ります。'],
+        goalCaption: ['六个面都为纯色。转动整个魔方，检查视野外的面。', '6面すべてがそれぞれ1色です。キューブ全体を回して、見えていない面も確認しましょう。'],
+        cases: {
+            'Cycle the other direction': { title: ['反方向循环棱块', '反対方向に循環させる'], text: ['两个方向用的是同一套公式。本例做两次即可复原，背面始终保持不变。', '循環の向きが逆でも同じ手順を使えます。この例では奥の面を保ったまま、2回でそろいます。'] },
+        },
+    },
+    'cfop-cross': {
+        title: ['底层十字', 'クロス'],
+        heading: ['直接拼底层十字', '底面に直接クロスを作る'],
+        summary: ['统一规划底层的四个棱块，将它们分别对准同色的侧面中心块。', '底面の4つのエッジをまとめて計画し、各側面の中心の色にそろえます。'],
+        intro: ['CFOP 依次完成十字、前两层配对、顶层定向和顶层换位。保持白色朝下，动手前先规划好十字。', 'CFOP はクロス、前2段のペア入れ、最終層の向き合わせ、最終層の位置合わせの順に進めます。白を下にして、回す前にクロスの手順を考えます。'],
+        steps: [
+            { title: ['找出四个白色棱块', '4つの白いエッジを探す'], text: ['找出四个白色棱块。它们的另一种颜色决定沿白色中心块排列的顺序。想一想每次计划的转动会把这些棱块带到哪里。', '白を含むエッジを4つ探します。もう一方の色を見れば、白の中心を囲む順番が分かります。予定している各手で、そのエッジがどこへ動くか頭の中で追います。'] },
+            { title: ['在底面拼十字', '底面に直接そろえる'], text: ['把侧面转 180°，能将白色朝上的棱块直接送到底部。转动底层可把空槽移到待插入棱块下方，也可暂时移开已复原的棱块。', '側面を180°回すと、白が上を向くエッジをそのまま下に送れます。底面を回して空き場所を入れたいエッジの下に運んだり、そろったエッジを一時的に避けたりします。'] },
+            { title: ['一次对准四个棱块', '4つをまとめて合わせる'], text: ['四个棱块的相对顺序正确后，侧色还可能未对准中心块。用 D、D′ 或 D2 统一对齐。', '4つのエッジの並びが合っても、側面の中心とはずれていることがあります。D、D′、D2 のいずれかでまとめてそろえます。'] },
+        ],
+        tip: ['先不转魔方，试着规划两个棱块。熟悉如何在脑中追踪看不到的块之后，再加上第三和第四个。', 'キューブを回さずに、まず2つのエッジを計画してみましょう。見えない位置のピースも追えるようになったら、3つ目、4つ目を追加します。'],
+        demoTitle: ['连续插入两个棱块', '2つのエッジを続けて入れる'],
+        demoCaption: ['本例中，两次 180° 转动将最后两个棱块送到底部，最后用 D 让十字与四个侧面中心块对齐。', 'この例では2回の180°回転で残りのエッジを下に入れ、最後に D でクロスを4つの側面の中心に合わせます。'],
+        goalCaption: ['四个白色棱块围住白色中心块，侧面颜色分别对准同色中心块。', '白の中心の周りに4つのエッジがあり、側面の色もそれぞれの中心にそろっています。'],
+    },
+    'cfop-f2l': {
+        title: ['F2L 前两层', 'F2L（前2段）'],
+        heading: ['将角块和棱块配成一对', 'コーナーとエッジをペアにする'],
+        summary: ['将每个白色角块与对应的中层棱块配对，再一起放入同一个槽。', '白いコーナーと対応する中段のエッジをペアにして、同じスロットに入れます。'],
+        intro: ['F2L 指前两层。保持白色十字朝下。四个槽分别夹在两个侧面中心块之间，每个槽需要一个底层角块和一个中层棱块。', 'F2L は最初の2段をそろえる工程です。白いクロスを下に保ちます。4つのスロットはそれぞれ側面の中心の間にあり、下段のコーナーと中段のエッジが1つずつ入ります。'],
+        steps: [
+            { title: ['寻找能配对的角块和棱块', '対応するペアを探す'], text: ['选一个白色角块，找出具有同样两种非白颜色的棱块。如果某个块卡在底下的槽里，用「侧面、顶层、侧面转回」的短动作将它带到顶层。', '白いコーナーを選び、白以外の2色が同じエッジを探します。どちらかがスロットに入っていたら、側面、上面、側面を戻すという短い手順で上段へ出します。'] },
+            { title: ['配对并插入', 'ペアを組んで入れる'], text: ['观察侧面颜色和白色贴纸的朝向，通过转动顶层准备基本插入。转动侧面打开目标槽，转 U 移动这两个块，然后撤销侧面转动，合上目标槽。', '側面の色と白の向きを見て、上段で基本の入れ方に持ち込みます。側面を回してスロットを開け、U でピースを動かしてから、側面を戻して閉じます。'] },
+            { title: ['避开已完成的槽', 'そろったスロットを保つ'], text: ['需要暂时藏起一个块时，用未复原的槽所在的面。处理完四对角棱，每次插入后都检查十字和已复原的槽。', 'ピースを一時的に隠すときは、まだそろっていないスロットの側面を使います。4ペアとも入れ、1ペア入れるたびにクロスと完成済みのスロットを確認します。'] },
+        ],
+        tip: ['慢慢转动，全程跟踪角块与棱块。能预判它们落到什么位置后，就试着边转边找下一对。', 'ゆっくり回しながら、2つのピースを最後まで追いましょう。行き先を予測できるようになったら、回している間に次のペアを探します。'],
+        demoTitle: ['右槽基本插入', '右スロットへの基本の入れ方'],
+        demoCaption: ['观察白绿橙角块和绿橙棱块。做 R U R′，两个块会一起进入前右槽。', '白・緑・オレンジのコーナーと緑・オレンジのエッジに注目します。R U R′ で2つが右手前のスロットに入ります。'],
+        goalCaption: ['底层角块和中层棱块都在对应的槽中。每个侧面的底部两排同色。', '下段のコーナーと中段のエッジが対応するスロットに入り、各側面の下2段がそろっています。'],
+        cases: {
+            'Basic left-slot insert': { title: ['左槽基本插入', '左スロットへの基本の入れ方'], text: ['使用镜像公式 L′ U′ L，把白色角块和匹配的棱块插入前左槽。', '左右を反転した L′ U′ L で、白いコーナーと対応するエッジを左手前のスロットに入れます。'] },
+            'Set up a right-slot insert': { title: ['调整后插入右槽', '上段を調整して右に入れる'], text: ['先调顶层的角块和棱块位置。做 U，再用 R U′ R′ 将它们插入。', 'まず U でコーナーとエッジを調整し、R U′ R′ で入れます。'] },
+            'Pair, then insert': { title: ['先配对，再插入', 'ペアを組んでから入れる'], text: ['先用一组右手动作将两个块安全分开，再转动顶层把这一对摆好，最后插入右槽。', '右側の短い手順で2つのピースをいったん分けます。上面を回してペアをそろえ、最後に右スロットへ入れます。'] },
+        },
+    },
+    'cfop-oll': {
+        title: ['OLL 顶层定向', 'OLL（最終層の向き）'],
+        heading: ['调整顶层块的朝向', '最終層の向きをそろえる'],
+        summary: ['让顶面九张贴纸都呈黄色，同时保持前两层已复原。', '前2段を保ったまま、上面の9枚をすべて黄色にそろえます。'],
+        intro: ['OLL 是顶层定向，让所有黄色贴纸朝上。顶层的侧面颜色此时还可以是乱的。先练两步 OLL，分别处理棱块和角块。', 'OLL では最終層の向きを変え、黄色を上にそろえます。側面の並びは後の工程で合わせます。まずはエッジ、コーナーの順にそろえる2段階OLLから始めます。'],
+        steps: [
+            { title: ['先看四个棱块', 'まず4つのエッジを見る'], text: ['暂时忽略角块。看顶面是一字形、L 形还是点形，判断如何处理棱块。一字形横着摆，做 F R U R′ U′ F′。', 'コーナーは後で見ます。直線、L字、点のどれかを見て、エッジの手順を選びます。直線なら左右に伸びるように持ち、F R U R′ U′ F′ をします。'] },
+            { title: ['观察顶部和侧面的角块贴纸', '上面と側面のコーナーを見る'], text: ['有了黄色十字后，数有几个角块黄色朝上，并观察其余黄色贴纸朝哪个侧面。Sune 和 Anti-Sune 都只有一个角块黄色朝上，但侧面的黄色贴纸朝向不同。', '黄色い十字ができたら、黄色が上向きのコーナーの数と、残りの黄色がどの側面を向いているかを見ます。Sune と Anti-Sune は、どちらも黄色が上向きのコーナーが1つですが、側面の黄色の向きが違います。'] },
+            { title: ['逐步学会一步 OLL', '一手順でそろえるOLLへ進む'], text: ['先学常见图案，再逐个增加完整的顶层情形。一步 OLL 同时辨认棱块和角块的图案，用一组公式给八个块定向。', 'よく出る形から覚え、上面全体のパターンを少しずつ増やします。1段階OLLではエッジとコーナーの形を同時に見分け、1つの手順で8つの向きをそろえます。'] },
+        ],
+        tip: ['从侧面比较 Sune 和 Anti-Sune。顶面轮廓相似时，侧面的黄色贴纸朝向能帮你区分。', 'Sune と Anti-Sune の例を側面から比べましょう。上面の見た目が似ているときは、側面の黄色の向きが手がかりになります。'],
+        demoTitle: ['先处理一字形，再做 Sune', '直線から Sune へ'],
+        demoCaption: ['这个例子先用六步把棱块拼成黄色十字，再用七步 Sune 调整角块朝向。', 'この例では6手で黄色い十字を作り、次に7手の Sune でコーナーの向きをそろえます。'],
+        goalCaption: ['顶面全黄。侧面的顶排颜色仍可能没有对齐。', '上面全体が黄色です。側面の上段はまだそろっていなくても構いません。'],
+        cases: {
+            'L shape': { title: ['L 形', 'L字'], text: ['两个相邻的黄色棱块在前、右两边朝上。先用棱块公式给棱块定向，再做 Sune 处理角块。', '手前と右で、隣り合う黄色いエッジが上を向いています。最初の手順でエッジをそろえ、Sune でコーナーをそろえます。'] },
+            Dot: { title: ['点形', '点'], text: ['起初没有棱块的黄色朝上。先做两组六步动作给棱块定向，再做 Sune 处理角块。', '最初は黄色が上向きのエッジがありません。6手ずつの2つの手順でエッジをそろえ、Sune でコーナーをそろえます。'] },
+            Sune: { title: ['Sune 小鱼', 'Sune（小魚）'], text: ['顶部已有黄色十字，唯一黄色朝上的角块在前左。其余三个角块的黄色都朝同一旋转方向。', '黄色い十字ができていて、黄色が上を向くコーナーは左手前の1つです。ほかの3つは同じ向きにねじれています。'] },
+            'Anti-Sune': { title: ['Anti-Sune 反小鱼', 'Anti-Sune（逆小魚）'], text: ['唯一黄色朝上的角块在后右。其余三个角块的扭转方向与 Sune 相反。', '黄色が上を向くコーナーは右奥の1つです。ほかの3つは Sune と逆向きにねじれています。'] },
+            'H pattern': { title: ['H 形', 'H形'], text: ['没有角块的黄色朝上。四个角块的扭转方向交替分布。找出两个相对侧面，每面都应有两张黄色角块贴纸。', '黄色が上を向くコーナーはありません。4つのねじれの向きが交互になっています。黄色いコーナーが2つずつ見える、向かい合う2面を探します。'] },
+            'Pi pattern': { title: ['π 形', 'パイ形'], text: ['没有角块的黄色朝上。找出有两张黄色角块贴纸的侧面，再观察两旁侧面的黄色贴纸。', '黄色が上を向くコーナーはありません。黄色が2つ見える側面を探し、その両隣の面の黄色も確認します。'] },
+            'T pattern': { title: ['T 形', 'T形'], text: ['相邻两个角块的黄色朝上，其余两个分别朝向相对的两个侧面。本例重点看后方的两个角块。', '隣り合う2つのコーナーの黄色が上を向き、残りの2つは互いに反対の側面を向いています。この例では奥の2つを見ます。'] },
+            'Bow tie': { title: ['蝴蝶结形', '蝶ネクタイ形'], text: ['黄色朝上的两个角块位于顶层对角。观察另外两个角块的黄色贴纸朝向。', '黄色が上を向く2つのコーナーは対角にあります。残り2つの黄色の向きを比べます。'] },
+            Headlights: { title: ['车灯形', 'ヘッドライト形'], text: ['前面两个角块的黄色贴纸朝向同一侧面。后面的两个角块黄色已经朝上。', '手前の2つのコーナーの黄色が同じ側面を向いています。奥の2つの黄色はすでに上を向いています。'] },
+            'One-look T shape': { title: ['一步 OLL 的 T 形', '1段階OLLのT形'], text: ['结合顶面和侧面的贴纸辨认 T 形。一组公式就能同时完成棱块和角块定向。', '上面と側面のステッカーを合わせてT形を見分けます。1つの手順でエッジとコーナーの向きが同時にそろいます。'] },
+        },
+    },
+    'cfop-pll': {
+        title: ['PLL 顶层换位', 'PLL（最終層の位置）'],
+        heading: ['将顶层各块换到正确位置', '最終層の位置をそろえる'],
+        summary: ['将已定向的顶层块移到正确位置，让每个侧面都与中心块同色。', '向きがそろったピースを正しい位置に移し、各面を中心と同じ色にそろえます。'],
+        intro: ['PLL 是顶层换位。它只移动顶层各块的位置，保持各块黄色朝上。先练习辨认角块的排列，再学会同时看角块和棱块。', 'PLL では、黄色を上に向けたまま最終層のピースの位置をそろえます。まずコーナーのパターンを見分け、次にコーナーとエッジの組み合わせを見ます。'],
+        steps: [
+            { title: ['比较各侧面顶排的两个角块', '各側面の上段の両端を見る'], text: ['用两张角块贴纸同色的侧面作为参照。T perm 交换相邻的一对角块和一对棱块，Y perm 则交换对角的一对角块和一对棱块。', '上段の両端が同じ色の面を目印にします。T perm は隣り合うコーナー1組とエッジ1組を、Y perm は対角のコーナー1組とエッジ1組を入れ替えます。'] },
+            { title: ['辨认需要循环的棱块', '循環させるエッジを見分ける'], text: ['角块对齐后，可以用一个已复原的侧面作参照，判断另外三个棱块如何循环。Ua 和 Ub 的循环方向相反。没有一个棱块对齐时，看看是否要交换两对棱块。', 'コーナーがそろったら、そろっている側面を目印にして残り3つのエッジの循環を見ます。Ua と Ub の方向は逆です。合っているエッジがなければ、2組の交換を探します。'] },
+            { title: ['检查最后是否要转顶层', '最後に上段を合わせる'], text: ['有的公式做完后，顶层各块的相对位置已经正确，只需用 U、U′ 或 U2 让顶层对准中心块。一步 PLL 为整个顶层图案选择一组公式。', 'ピースの並びが合っていても、上段全体がずれている場合があります。U、U′、U2 のいずれかで中心の色に合わせます。1段階PLLでは全体のパターンに対して1つの手順を使います。'] },
+        ],
+        tip: ['就算侧面顶排已经同色，也可能没对准中心块。检查是否复原时，要把顶排和中心块一起看。', '上段が1色でも、中心とずれている場合があります。側面がそろったか確認するときは、中心の色も見ましょう。'],
+        demoTitle: ['先换角块，再循环棱块', 'コーナーをそろえてからエッジを循環'],
+        demoCaption: ['本例先用 T perm 对齐顶层角块，再用 Ua perm 循环三个棱块，完成复原。', 'この例では T perm で最終層のコーナーをそろえ、Ua perm で3つのエッジを循環させて完成です。'],
+        goalCaption: ['六个面都各自为一个完整的颜色。', '6面すべてがそれぞれ1色にそろっています。'],
+        cases: {
+            'One-look T perm': { title: ['一步 PLL 的 T perm', '1段階PLLの T perm'], text: ['一组公式交换相邻的两个角块和一对棱块，本例中正好复原整个顶层。', '隣り合うコーナー1組とエッジ1組を1つの手順で入れ替えます。この例では最終層全体がそろいます。'] },
+            'One-look Y perm': { title: ['一步 PLL 的 Y perm', '1段階PLLの Y perm'], text: ['两个位置错误的角块位于顶层对角。一组公式交换这两个角块和两个受影响的棱块。', '位置が違う2つのコーナーは上段の対角にあります。1つの手順でそのコーナーと、該当するエッジ2つを入れ替えます。'] },
+            'Ub perm': { title: ['Ub perm 棱块循环', 'Ub perm のエッジ循環'], text: ['角块已复原。三个位置错误的棱块沿与 Ua 相反的方向循环。', 'コーナーはそろっています。位置が違う3つのエッジは、Ua と逆向きに循環します。'] },
+            'H perm': { title: ['H perm 对边交换', 'H perm（向かい合うエッジ）'], text: ['四个棱块都在目标槽的对面。公式会交换两对相对的棱块，保持角块不动。', '4つのエッジが行き先の反対側にあります。コーナーを保ったまま、向かい合うエッジを2組入れ替えます。'] },
+            'Z perm': { title: ['Z perm 邻边交换', 'Z perm（隣り合うエッジ）'], text: ['每个错位棱块都挨着它的目标槽。公式会交换两对相邻的棱块，同时保持角块不动。', '位置が違うエッジはそれぞれ行き先の隣にあります。コーナーを保ったまま、隣り合うエッジを2組入れ替えます。'] },
+        },
+    },
+    'shortest-path': {
+        title: ['最短解', '最短解'],
+        heading: ['找出最少转动步数', '最少の手数を求める'],
+        summary: ['用半转度量比较一个较短的复原方案与经过证明的最短解。', '半回転計量で、短く解ける手順と最短だと証明された手順を比べます。'],
+        intro: ['精确求解器把每一种魔方局面视为一个状态，每次转动一面就会到达另一个状态。它要找的是回到复原状态的最短路径。', '厳密なソルバーはキューブの各配置を1つの状態とみなし、1面回すごとに別の状態へ移ると考えます。完成状態に戻る最短経路を探すのが目的です。'],
+        steps: [
+            { title: ['计算转动步数', '1面の回転を1手と数える'], text: ['把一面转 90° 或 180° 都算一步。例如，R 和 R2 在这个度量下分别是一步。', '1面を90°回しても180°回しても1手です。この計量では R も R2 も1手と数えます。'] },
+            { title: ['求出一个解与步数下界', '解と手数の下限を求める'], text: ['一个可行解给出步数上界。复原魔方局部所需的最少步数给出下界。整颗魔方的最少步数介于两者之间。', '解ける手順が見つかれば、その手数が上限になります。キューブの一部分をそろえるのに必要な最少手数が下限です。全体の最少手数はその間にあります。'] },
+            { title: ['排除所有更短的路径', 'より短い経路をすべて除外する'], text: ['从下界开始逐层增加允许步数。如果某条分支还需要超过当前限制的步数，就跳过它。逐层验证后首次找到的解就是最短解。', '下限から手数の上限を1つずつ増やして探索します。残り手数では解けない枝は飛ばします。手数の少ない順に確認し、初めて見つかった解が最短解です。'] },
+        ],
+        tip: ['三阶魔方的任何局面都能在 20 步以内复原。对某个局面证明步数最少，可能比找到一个较短解耗时得多。', '3×3キューブはどの状態でも20手以内で解けます。短い手順を見つけるより、その状態に対して最短だと証明する方がずっと時間がかかる場合があります。'],
+        demoTitle: ['四步复原的局面', '4手で解ける例'],
+        demoCaption: ['这个局面的最少步数恰好是四步。播放公式，然后用最短解搜索验证。', 'この状態の最少手数はちょうど4手です。手順を再生してから、最短探索で確かめます。'],
+        goalCaption: ['四步之后六个面均为纯色，其中半转 F2 按一步计算。', '半回転 F2 を含む4手で、6面すべてが1色にそろいます。'],
+    },
+};
+function translateFields(source, fields, index) {
+    return { ...source, ...Object.fromEntries(Object.entries(fields).map(([key, pair]) => [key, pair[index]])) };
+}
+function localizeLessons(lessons, locale) {
+    const index = ['zh-CN', 'ja'].indexOf(locale);
+    if (index < 0)
+        return lessons;
+    return lessons.map((lesson) => {
+        const localized = copy[lesson.id];
+        if (!localized)
+            return lesson;
+        const { steps, cases, ...fields } = localized;
+        const result = translateFields(lesson, fields, index);
+        result.steps = lesson.steps.map((step, position) => translateFields(step, steps[position] ?? {}, index));
+        if (lesson.cases) {
+            result.cases = lesson.cases.map((example) => translateFields(example, cases?.[example.title] ?? {}, index));
+        }
+        return result;
+    });
+}
 
 }
 };
