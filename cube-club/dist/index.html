@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn beginner and CFOP methods, explore shortest solutions, and scan your own 3×3 Rubik’s Cube for an interactive tutorial.">
+  <meta name="theme-color" content="#f8f8f5">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./scanner.css">
+  <link rel="stylesheet" href="./graph.css">
+  <link rel="stylesheet" href="./catalog.css">
+  <title>Cube Club | Learn to solve a Rubik’s Cube</title>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2.5 21 7.3v9.4L12 21.5 3 16.7V7.3L12 2.5Z M3 7.3l9 4.8 9-4.8 M12 12.1v9.4 M7.5 4.9l9 4.8v4.8 M7.5 9.7v4.8l4.5 2.4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.8C9.5 4.7 6.3 4 3 5.1v13c3.3-1.1 6.5-.4 9 1.7 2.5-2.1 5.7-2.8 9-1.7v-13c-3.3-1.1-6.5-.4-9 1.7Zm0 0v13"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z M3.5 7.5 12 12l8.5-4.5 M12 12v9"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h.01M12 9h.01M17 9h.01M7 14h.01M11 14h6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5Z" class="filled"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="m7 5.5 9 6.5-9 6.5Z" class="filled"/><path d="M19 6v12"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11 4.5a1.5 1.5 0 0 1 3 0V11 6.5a1.5 1.5 0 0 1 3 0V12 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1l-4.1-4.8a1.6 1.6 0 0 1 2.3-2.2L8 13Z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M8.5 16c0-2.2-2.5-3-2.5-6a6 6 0 1 1 12 0c0 3-2.5 3.8-2.5 6M8.5 17h7m-6 3h5m-4 2h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3c1.8 0 3.1-1.6 4.2-3.6M14 9.6C15 7.6 16 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 11h11a5 5 0 0 1 0 10M4 11l5-5m-5 5 5 5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.3 4v16m5.4-16v16M4 9.3h16M4 14.7h16"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M4 12h16"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Zm-8.5 8.5L12 17l8.5-4.5m-17 4L12 21l8.5-4.5"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#learn/white-cross" aria-label="Cube Club home">
+        <span class="brand-symbol"><svg class="icon"><use href="#i-logo"/></svg></span>
+        <span>cube<span class="brand-accent">club</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a id="nav-learn" class="nav-link is-active" href="#learn/white-cross" aria-current="page"><svg class="icon"><use href="#i-book"/></svg>Learn</a>
+        <a id="nav-algorithms" class="nav-link" href="#algorithms/oll" aria-label="Algorithms"><svg class="icon"><use href="#i-grid"/></svg><span class="catalog-nav-label">Algorithms</span><span class="catalog-nav-short" aria-hidden="true">Cases</span></a>
+        <a id="nav-practice" class="nav-link" href="#practice" aria-label="Practice"><svg class="icon"><use href="#i-cube"/></svg><span class="practice-nav-label">Practice</span></a>
+        <a id="nav-scan" class="nav-link" href="#scan"><svg class="icon"><use href="#i-scan"/></svg>Scan<span class="nav-extra"> &amp; solve</span></a>
+      </nav>
+      <button class="button reference-button" type="button" id="open-notation" aria-label="Move notation"><svg class="icon"><use href="#i-key"/></svg>Move notation</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside id="lesson-sidebar" class="sidebar" aria-label="Lessons">
+      <div class="sidebar-intro">
+        <div class="eyebrow sidebar-label">THE 3×3 GUIDE</div>
+        <h2 id="course-heading">Beginner method</h2>
+        <nav class="course-switch" aria-label="Learning track">
+          <a href="#learn/white-cross" data-course="beginner" aria-current="true">Beginner</a>
+          <a href="#learn/cfop-cross" data-course="advanced">Advanced</a>
+        </nav>
+        <div class="progress-label"><span>Your progress</span><span id="progress-count">0 / 7</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><span id="progress-fill"></span></div>
+      </div>
+      <div class="lesson-nav" id="lesson-nav"></div>
+      <details class="mobile-lessons" id="mobile-lessons">
+        <summary><svg class="icon"><use href="#i-book"/></svg><span id="mobile-lesson-label">Lesson 1 of 7</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+        <nav class="course-switch" aria-label="Learning track">
+          <a href="#learn/white-cross" data-course="beginner" aria-current="true">Beginner</a>
+          <a href="#learn/cfop-cross" data-course="advanced">Advanced</a>
+        </nav>
+        <div class="lesson-nav" id="mobile-lesson-nav"></div>
+      </details>
+    </aside>
+
+    <main id="main-content" class="main-content">
+      <section id="learn-view" aria-labelledby="lesson-heading">
+        <div class="page-intro">
+          <span class="eyebrow step-badge"><span class="step-mark" aria-hidden="true"></span><span id="step-label">STEP 1 OF 7</span></span>
+          <h1 id="lesson-heading" tabindex="-1">Make the white cross<span class="title-period">.</span></h1>
+          <p id="lesson-summary">Build a white cross, then check that each edge lines up with the center on its side.</p>
+        </div>
+
+        <div class="lesson-layout">
+          <div class="lesson-copy">
+            <section class="instructions" aria-labelledby="instructions-heading">
+              <h2 id="instructions-heading">What to do</h2>
+              <p id="lesson-intro"></p>
+              <ol id="lesson-steps" class="instruction-list"></ol>
+            </section>
+            <aside class="tip-card" aria-labelledby="tip-heading">
+              <span class="tip-icon"><svg class="icon"><use href="#i-bulb"/></svg></span>
+              <div><h3 id="tip-heading">Cube tip</h3><p id="lesson-tip"></p></div>
+            </aside>
+            <button type="button" class="button button-secondary lesson-solver" id="try-optimal" hidden><svg class="icon"><use href="#i-target"/></svg>Verify the shortest solution</button>
+            <a class="button button-secondary lesson-solver lesson-library" id="lesson-library" href="#algorithms/oll" hidden><svg class="icon"><use href="#i-grid"/></svg><span>Open the full OLL library</span></a>
+          </div>
+
+          <section class="demo-card" aria-labelledby="demo-heading">
+            <div class="demo-header">
+              <div class="demo-title"><svg class="icon"><use href="#i-cube"/></svg><h2 id="demo-heading">Interactive cube</h2></div>
+              <div class="demo-tools"><div class="demo-toggle" role="group" aria-label="Cube view"><button id="show-demo" type="button" aria-pressed="true">Demo</button><button id="show-goal" type="button" aria-pressed="false">Goal</button></div><button class="icon-button" id="demo-reset" type="button" title="Reset demonstration" aria-label="Reset demonstration"><svg class="icon"><use href="#i-reset"/></svg></button></div>
+            </div>
+            <div class="cube-stage" id="demo-stage">
+              <span class="stage-label" id="stage-label">DEMONSTRATION</span>
+              <canvas id="demo-canvas" role="img" aria-label="3D demonstration cube. Drag or use arrow keys to rotate the view."></canvas>
+              <canvas id="goal-canvas" role="img" aria-label="3D cube showing the lesson goal. Drag or use arrow keys to rotate the view." hidden></canvas>
+              <span class="stage-hint"><svg class="icon"><use href="#i-hand"/></svg>Drag to rotate</span>
+            </div>
+            <div class="demo-controls" id="demo-controls">
+              <div id="case-select-wrap" class="control-case" hidden><label for="case-select">Example</label><select id="case-select"></select></div>
+              <div id="demo-caption" class="demo-caption"></div>
+              <div class="moves-label">Move sequence</div>
+              <div id="demo-moves" class="move-strip" aria-label="Move sequence"></div>
+              <div class="playback">
+                <button class="button button-primary" id="demo-play" type="button"><svg class="icon"><use href="#i-play"/></svg><span>Play moves</span></button>
+                <button class="button button-secondary playback-back" id="demo-previous" type="button" aria-label="Previous move" title="Previous move"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+                <button class="button button-secondary" id="demo-next" type="button"><svg class="icon"><use href="#i-step"/></svg><span>Next move</span></button>
+              </div>
+              <div class="playback-settings"><span class="playback-count" id="demo-move-count"></span><label>Playback speed <select id="demo-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+              <p class="visually-hidden" id="demo-status" aria-live="polite"></p>
+            </div>
+            <div id="goal-controls" class="demo-controls" hidden><div class="moves-label">What to check</div><p id="goal-caption" class="demo-caption"></p></div>
+          </section>
+        </div>
+
+        <section id="graph-lab" class="graph-lab" aria-label="Shortest-path lab" hidden></section>
+
+        <div class="lesson-footer">
+          <button class="button button-secondary" id="previous-lesson" type="button">Previous lesson</button>
+          <button class="button button-primary" id="complete-lesson" type="button"><svg class="icon"><use href="#i-check"/></svg><span>Mark complete &amp; continue</span></button>
+        </div>
+        <p id="completion-status" class="completion-message" role="status" hidden></p>
+        <footer class="resource-footer" id="beginner-resources">Further reading <a href="https://www.rubiks.com/solve-guide" target="_blank" rel="noreferrer">Rubik’s official solve guide</a><a href="https://www.cubeskills.com/uploads/pdf/tutorials/the-beginners-method-for-solving-the-rubiks-cube.pdf" target="_blank" rel="noreferrer">CubeSkills beginner method</a></footer>
+        <footer class="resource-footer" id="advanced-resources" hidden>Further reading</footer>
+        <footer class="resource-footer" id="optimal-resources" hidden>Further reading <a href="https://www.cube20.org/" target="_blank" rel="noreferrer">God’s Number is 20</a><a href="https://www.cs.princeton.edu/courses/archive/fall06/cos402/papers/korfrubik.pdf" target="_blank" rel="noreferrer">Korf’s optimal search</a><a href="https://www.kociemba.org/math/twophase.htm" target="_blank" rel="noreferrer">Kociemba’s two-phase method</a></footer>
+      </section>
+
+      <section id="practice-view" class="practice-view" aria-labelledby="practice-heading" hidden>
+        <div class="page-intro">
+          <span class="eyebrow step-badge"><span class="step-mark" aria-hidden="true"></span>FREE PRACTICE</span>
+          <h1 id="practice-heading" tabindex="-1">Try it yourself<span class="title-period">.</span></h1>
+          <p>Scramble the cube or start solved. Use the move buttons to turn any face.</p>
+        </div>
+        <div class="practice-layout">
+          <section class="demo-card practice-cube" aria-labelledby="practice-cube-heading">
+            <div class="demo-header"><div class="demo-title"><svg class="icon"><use href="#i-cube"/></svg><h2 id="practice-cube-heading">Practice cube</h2></div><button class="icon-button" id="practice-view-reset" type="button" title="Reset viewing angle" aria-label="Reset viewing angle"><svg class="icon"><use href="#i-reset"/></svg></button></div>
+            <div class="cube-stage practice-stage"><span class="stage-label" id="practice-status" role="status">SOLVED</span><canvas id="practice-canvas" role="img" aria-label="3D practice cube. Drag or use arrow keys to rotate the view."></canvas><span class="stage-hint"><svg class="icon"><use href="#i-hand"/></svg>Drag to rotate</span></div>
+            <div class="demo-controls practice-actions"><button type="button" class="button button-primary" id="practice-scramble"><svg class="icon"><use href="#i-shuffle"/></svg>Scramble</button><button type="button" class="button button-secondary" id="practice-reset"><svg class="icon"><use href="#i-reset"/></svg>Reset cube</button><button type="button" class="button button-secondary" id="practice-undo"><svg class="icon"><use href="#i-undo"/></svg>Undo</button></div>
+          </section>
+          <section class="turn-panel" aria-labelledby="turn-heading">
+            <h2 id="turn-heading">Turn a face</h2>
+            <p>Clockwise is as seen looking straight at the face you’re turning. Dragging changes your view while the face letters stay fixed.</p>
+            <div id="practice-moves" class="practice-moves"></div>
+            <div class="practice-scramble" id="scramble-output" hidden><h3>Scramble used</h3><p id="scramble-notation"></p></div>
+            <button class="text-button" type="button" id="practice-notation">Open move notation</button>
+          </section>
+        </div>
+      </section>
+      <section id="algorithms-view" class="wide-view algorithms-view" aria-labelledby="algorithms-heading" hidden>
+        <div class="page-intro">
+          <span class="eyebrow step-badge"><svg class="icon"><use href="#i-grid"/></svg>CFOP LAST LAYER</span>
+          <h1 id="algorithms-heading" tabindex="-1">Algorithm library<span class="title-period">.</span></h1>
+          <p>Find your pattern, match the grip shown, and play the formula one move at a time.</p>
+        </div>
+        <div id="catalog-mount"></div>
+      </section>
+
+      <section id="scan-view" class="wide-view" aria-labelledby="scan-heading" hidden>
+        <div class="page-intro">
+          <span class="eyebrow step-badge"><svg class="icon"><use href="#i-scan"/></svg>SCAN &amp; SOLVE</span>
+          <h1 id="scan-heading" tabindex="-1">Solve your cube<span class="title-period">.</span></h1>
+          <p>Scan all six faces or enter their colors by hand. Then follow a tutorial built from your cube’s current state.</p>
+        </div>
+        <div id="scan-mount"></div>
+      </section>
+
+      <section id="solution-view" class="wide-view" aria-labelledby="solution-heading" hidden>
+        <div class="page-intro solution-intro">
+          <div>
+            <span class="eyebrow step-badge"><svg class="icon"><use href="#i-check"/></svg>CUBE VERIFIED</span>
+            <h1 id="solution-heading" tabindex="-1">Your solution<span class="title-period">.</span></h1>
+            <p>Start with yellow up and green facing you. Choose a method, then follow the turns on your cube.</p>
+          </div>
+          <a href="#scan" class="button button-secondary" id="solution-return"><svg class="icon"><use href="#i-scan"/></svg>Review stickers</a>
+        </div>
+        <div class="method-picker" role="group" aria-label="Solution method">
+          <button class="method-option" type="button" data-method="beginner" aria-pressed="true"><span class="method-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><span><strong>Beginner</strong><span>Layer by layer</span></span></button>
+          <button class="method-option" type="button" data-method="cfop" aria-pressed="false"><span class="method-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span><span><strong>Advanced CFOP</strong><span>Cross, F2L, OLL, PLL</span></span></button>
+          <button class="method-option" type="button" data-method="optimal" aria-pressed="false"><span class="method-icon"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span><span><strong>Shortest search</strong><span>Prove the fewest turns</span></span></button>
+        </div>
+        <div class="solution-layout">
+          <section class="demo-card solution-cube" aria-labelledby="solution-cube-heading">
+            <div class="demo-header"><div class="demo-title"><svg class="icon"><use href="#i-cube"/></svg><h2 id="solution-cube-heading">Your 3D cube</h2></div><button class="icon-button" id="solution-view-reset" type="button" title="Reset viewing angle" aria-label="Reset viewing angle"><svg class="icon"><use href="#i-reset"/></svg></button></div>
+            <div class="cube-stage solution-stage"><span class="stage-label" id="solution-stage-label">STARTING STATE</span><canvas id="solution-canvas" role="img" aria-label="3D cube set to your sticker colors. Drag or use arrow keys to rotate the view."></canvas><span class="stage-hint"><svg class="icon"><use href="#i-hand"/></svg>Drag to rotate</span></div>
+            <div id="solution-playback" class="demo-controls solution-playback" hidden>
+              <div class="solution-meter"><span id="solution-move-count"></span><button type="button" class="text-button" id="solution-restart">Restart tutorial</button></div>
+              <div class="playback"><button class="button button-primary" id="solution-next-move" type="button"><svg class="icon"><use href="#i-step"/></svg>Next move</button><button class="button button-secondary" id="solution-prev-move" type="button"><svg class="icon"><use href="#i-undo"/></svg>Previous move</button></div>
+              <button class="button button-secondary solution-play-all" id="solution-play-stage" type="button"><svg class="icon"><use href="#i-play"/></svg><span>Play this stage</span></button>
+              <div class="playback-settings solution-speed"><label>Playback speed <select id="solution-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+            </div>
+          </section>
+          <section class="turn-panel solution-guide" aria-labelledby="solution-guide-heading">
+            <div class="solution-guide-top"><h2 id="solution-guide-heading">Move guide</h2><span class="solution-total" id="solution-total" hidden></span></div>
+            <div id="solution-status" class="solution-status" role="status"></div>
+            <button id="solution-retry" class="button button-secondary" type="button" hidden>Keep searching for proof</button>
+            <button id="solution-cancel-search" class="button button-secondary" type="button" hidden>Cancel exact search</button>
+            <ol id="solution-steps" class="solution-steps" aria-label="Tutorial stages"></ol>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="notation-dialog" class="notation-dialog" aria-labelledby="notation-title">
+    <div class="dialog-content">
+      <div class="dialog-header"><div><span class="eyebrow">QUICK REFERENCE</span><h2 id="notation-title">Move notation</h2></div><form method="dialog"><button class="icon-button" type="submit" aria-label="Close move notation"><svg class="icon"><use href="#i-close"/></svg></button></form></div>
+      <p>Each letter represents a face of the cube. Read a sequence from left to right. Keep the same grip unless a lesson asks you to reorient the cube.</p>
+      <dl class="face-grid"><div><dt>U</dt><dd>Up</dd></div><div><dt>D</dt><dd>Down</dd></div><div><dt>L</dt><dd>Left</dd></div><div><dt>R</dt><dd>Right</dd></div><div><dt>F</dt><dd>Front</dd></div><div><dt>B</dt><dd>Back</dd></div></dl>
+      <div class="notation-examples">
+        <div><kbd>R</kbd><span>Turn the right face 90° clockwise.</span></div>
+        <div><kbd>R′</kbd><span>The prime mark means 90° counterclockwise.</span></div>
+        <div><kbd>R2</kbd><span>The 2 means a 180° turn in either direction.</span></div>
+      </div>
+      <div class="dialog-note">Judge clockwise while looking straight at the face you’re turning.</div>
+      <details class="advanced-notation" id="advanced-notation">
+        <summary>Wide turns, slices, and regrips</summary>
+        <dl>
+          <dt>r, l, u, d, f, b</dt><dd>Turn the named outer face and the layer next to it together. For example, r is the right two layers. Rw means the same as r.</dd>
+          <dt>M, E, S</dt><dd>Turn the middle slice in the same direction as L, D, or F, respectively.</dd>
+          <dt>x, y, z</dt><dd>Rotate the whole cube in the direction of R, U, or F, respectively. Read the remaining moves from the new grip.</dd>
+        </dl>
+      </details>
+    </div>
+  </dialog>
+  <noscript><p class="noscript">Enable JavaScript to use the interactive lessons and practice cube.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
